@@ -6269,6 +6269,50 @@
      * 9. POINTER / TOUCH ORBIT DRAG, 3D RAYCASTER CLICK & WHEEL ZOOM
      ********************************************************************/
     const CustomMiniGames = new Map();
+    /* ===== TOP_BUTTONS_FIX_V1 知識樹/遊戲/護照/音效/彈窗關閉 ===== */
+    (function(){
+      const $=id=>document.getElementById(id);
+      function openM(id){$(id)?.classList.remove('hidden');}
+      function closeM(id){$(id)?.classList.add('hidden');}
+      document.querySelectorAll('[data-close-modal]').forEach(b=>
+        b.addEventListener('click',()=>closeM(b.dataset.closeModal)));
+      document.querySelectorAll('[id^="modal-"]').forEach(m=>
+        m.addEventListener('click',e=>{if(e.target===m)m.classList.add('hidden');}));
+      function renderTree(){
+        const box=$('tree-map-content'); if(!box)return;
+        const nodes=[...graph.nodes.values()].sort((a,b)=>(b.logScale??0)-(a.logScale??0));
+        box.innerHTML=nodes.map(n=>{
+          const visited=AppState.visitedNodes.has(n.id);
+          const cur=n.id===AppState.activeNodeId;
+          return `<button data-tree-node="${n.id}" class="w-full text-left p-3 rounded-2xl border ${cur?'border-emerald-400 bg-emerald-950/60':'border-slate-700/60 bg-slate-900/70 hover:bg-slate-800/80'} flex items-center justify-between gap-2">
+            <span><span class="font-black text-slate-100">${n.icon||'🔭'} ${n.title||n.id}</span>
+            <span class="block text-xs text-slate-400">${n.subtitle||''} ${n.sizeLabel?('・'+n.sizeLabel):''}</span></span>
+            <span class="text-xs font-bold ${visited?'text-emerald-300':'text-slate-500'} whitespace-nowrap">${visited?'✅ 已集章':'尚未探索'}</span>
+          </button>`;
+        }).join('');
+        box.querySelectorAll('[data-tree-node]').forEach(b=>
+          b.addEventListener('click',()=>{closeM('modal-tree');flyToNodeById(b.dataset.treeNode);}));
+      }
+      $('btn-open-tree')?.addEventListener('click',()=>{renderTree();openM('modal-tree');});
+      $('btn-open-passport')?.addEventListener('click',()=>{renderTree();openM('modal-tree');});
+      $('btn-open-games')?.addEventListener('click',()=>{openM('modal-games');
+        if(typeof renderGameTab==='function')renderGameTab(currentGameTab||'sorter');});
+      $('btn-reset-progress')?.addEventListener('click',()=>{
+        if(!confirm('確定要清除集章與自訂節點紀錄嗎？'))return;
+        try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+        AppState.visitedNodes=new Set(['earth']);AppState.answeredQuizzes.clear();
+        AppState.stars=0;const sc=$('star-count');if(sc)sc.textContent='0';
+        if(typeof updatePassportHUD==='function')updatePassportHUD();
+        renderTree();
+      });
+      let muted=false;
+      $('btn-sound-toggle')?.addEventListener('click',e=>{
+        muted=!muted;
+        if(window.Tone&&Tone.Destination)Tone.Destination.mute=muted;
+        e.currentTarget.textContent=muted?'🔇':'🔊';
+      });
+    })();
+
     /* MOBILE_RESPONSIVE_V1: 解說卡收合 + 方向切換重算 */
     (function(){
       const btn=document.getElementById('btn-toggle-card');
