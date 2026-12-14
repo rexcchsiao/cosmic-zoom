@@ -151,6 +151,21 @@
       footer .glass-panel{padding:.45rem .8rem}
       [id^="modal-"]>div{max-height:96dvh;padding:1rem}
     }
+
+    /* ===== UI_SIMPLIFY_V1 畫面精簡 ===== */
+    footer{display:none!important}
+    #neighbor-preview{display:none!important}
+    /* 右上拖曳/滾輪說明 pill */
+    body>div.hidden.lg\:flex{display:none!important}
+    #info-card-wrapper{max-height:calc(100dvh - 7rem)}
+    #info-card-wrapper.card-collapsed #info-card{display:none}
+    @media (orientation:portrait) and (max-width:767px){
+      #info-card-wrapper{bottom:.6rem}
+    }
+    @media (orientation:landscape) and (max-height:500px){
+      #info-card-wrapper{max-height:calc(100dvh - 4.2rem)}
+      #info-card{max-height:calc(100dvh - 5rem)}
+    }
   </style>
   <style id="plugin-styles-slot"></style>
 </head>
@@ -241,7 +256,7 @@
   <!-- Floating Left Knowledge Card -->
   <aside id="info-card-wrapper" class="fixed top-20 left-3 sm:left-5 z-20 w-[calc(100%-1.5rem)] sm:w-96 max-h-[calc(100vh-13.5rem)] flex flex-col pointer-events-none">
     <!-- Mobile Toggle Button -->
-    <div class="flex justify-between items-center mb-1.5 pointer-events-auto sm:hidden">
+    <div class="flex justify-between items-center mb-1.5 pointer-events-auto">
       <button id="btn-toggle-card" class="glass-pill px-3 py-1 rounded-full text-xs font-bold text-sky-300 flex items-center gap-1">
         <span>📖 展開/收合解說卡</span>
       </button>
@@ -6254,7 +6269,7 @@
       const btn=document.getElementById('btn-toggle-card');
       const wrap=document.getElementById('info-card-wrapper');
       if(btn&&wrap)btn.addEventListener('click',()=>wrap.classList.toggle('card-collapsed'));
-      if(window.innerWidth<768&&window.innerHeight>window.innerWidth&&wrap)
+      if(wrap)
         wrap.classList.add('card-collapsed');
     })();
 
