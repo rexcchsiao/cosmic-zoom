@@ -6278,21 +6278,74 @@
         b.addEventListener('click',()=>closeM(b.dataset.closeModal)));
       document.querySelectorAll('[id^="modal-"]').forEach(m=>
         m.addEventListener('click',e=>{if(e.target===m)m.classList.add('hidden');}));
+
+      /* TREE_V2 樹狀知識樹：父子分層、同層依 logScale 大到小、可收合/搜尋 */
+      const treeCollapsed=new Set();
       function renderTree(){
         const box=$('tree-map-content'); if(!box)return;
-        const nodes=[...graph.nodes.values()].sort((a,b)=>(b.logScale??0)-(a.logScale??0));
-        box.innerHTML=nodes.map(n=>{
+        const nodes=[...graph.nodes.values()];
+        const byId=id=>graph.nodes.get(id);
+        const roots=nodes.filter(n=>!n.parentsIds||n.parentsIds.length===0)
+          .sort((a,b)=>(b.logScale??0)-(a.logScale??0));
+        // 目前節點的祖先自動展開
+        const ancestors=new Set(); let cur=byId(AppState.activeNodeId);
+        while(cur&&cur.parentsIds&&cur.parentsIds.length){cur=byId(cur.parentsIds[0]);if(cur)ancestors.add(cur.id);}
+        ancestors.forEach(id=>treeCollapsed.delete(id));
+        const seen=new Set(); let html='';
+        html+=`<div class="flex flex-wrap gap-2 items-center pb-2">
+          <input id="tree-search" type="search" placeholder="🔍 搜尋主題…" class="flex-1 min-w-[10rem] bg-slate-900/80 border border-slate-700/60 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400">
+          <button id="tree-expand-all" class="btn-kid text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 text-slate-200">全部展開</button>
+          <button id="tree-collapse-all" class="btn-kid text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 text-slate-200">全部收合</button>
+          <span class="text-xs text-slate-400">共 ${nodes.length} 個主題・已集章 ${[...AppState.visitedNodes].filter(id=>graph.nodes.has(id)).length}</span>
+        </div><div id="tree-rows">`;
+        function row(n,depth,guide){
+          if(seen.has(n.id))return ''; seen.add(n.id);
+          const kids=(n.childrenIds||[]).map(byId).filter(Boolean)
+            .sort((a,b)=>(b.logScale??0)-(a.logScale??0));
           const visited=AppState.visitedNodes.has(n.id);
-          const cur=n.id===AppState.activeNodeId;
-          return `<button data-tree-node="${n.id}" class="w-full text-left p-3 rounded-2xl border ${cur?'border-emerald-400 bg-emerald-950/60':'border-slate-700/60 bg-slate-900/70 hover:bg-slate-800/80'} flex items-center justify-between gap-2">
-            <span><span class="font-black text-slate-100">${n.icon||'🔭'} ${n.title||n.id}</span>
-            <span class="block text-xs text-slate-400">${n.subtitle||''} ${n.sizeLabel?('・'+n.sizeLabel):''}</span></span>
-            <span class="text-xs font-bold ${visited?'text-emerald-300':'text-slate-500'} whitespace-nowrap">${visited?'✅ 已集章':'尚未探索'}</span>
-          </button>`;
-        }).join('');
+          const isCur=n.id===AppState.activeNodeId;
+          const collapsed=treeCollapsed.has(n.id);
+          const scale=(typeof n.logScale==='number')?`10^${n.logScale}`:'';
+          let s=`<div class="tree-row" data-title="${(n.title||n.id).toLowerCase()}" style="margin-left:${depth*1.15}rem">
+            <div class="flex items-stretch gap-1 py-0.5">
+              ${kids.length?`<button data-tree-toggle="${n.id}" class="w-7 shrink-0 rounded-lg bg-slate-800/80 text-slate-300 text-xs" title="展開/收合分支">${collapsed?'▶':'▼'}</button>`:'<span class="w-7 shrink-0 text-center text-slate-600 text-xs leading-9">·</span>'}
+              <button data-tree-node="${n.id}" class="flex-1 text-left px-3 py-2 rounded-xl border ${isCur?'border-emerald-400 bg-emerald-950/60':'border-slate-700/50 bg-slate-900/60 hover:bg-slate-800/80'} flex items-center justify-between gap-2 min-w-0">
+                <span class="min-w-0"><span class="font-black text-slate-100 text-sm">${n.icon||'🔭'} ${n.title||n.id}</span>
+                <span class="block text-[11px] text-slate-400 truncate">${n.subtitle||''}</span></span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  ${scale?`<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">${scale} m</span>`:''}
+                  ${kids.length?`<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${kids.length} 分支</span>`:''}
+                  <span class="text-[11px] font-bold ${visited?'text-emerald-300':'text-slate-600'}">${visited?'✅':'○'}</span>
+                </span>
+              </button>
+            </div></div>`;
+          if(!collapsed) for(const k of kids) s+=row(k,depth+1,guide);
+          return s;
+        }
+        for(const r of roots) html+=row(r,0,'');
+        // 未被樹涵蓋的孤兒節點（防呆）
+        const orphans=nodes.filter(n=>!seen.has(n.id));
+        if(orphans.length){html+='<div class="text-xs text-amber-300 pt-2">其他主題</div>';
+          for(const o of orphans) html+=row(o,0,'');}
+        html+='</div>';
+        box.innerHTML=html;
         box.querySelectorAll('[data-tree-node]').forEach(b=>
           b.addEventListener('click',()=>{closeM('modal-tree');flyToNodeById(b.dataset.treeNode);}));
+        box.querySelectorAll('[data-tree-toggle]').forEach(b=>
+          b.addEventListener('click',e=>{e.stopPropagation();
+            treeCollapsed.has(b.dataset.treeToggle)?treeCollapsed.delete(b.dataset.treeToggle):treeCollapsed.add(b.dataset.treeToggle);
+            renderTree();}));
+        $('tree-expand-all')?.addEventListener('click',()=>{treeCollapsed.clear();renderTree();});
+        $('tree-collapse-all')?.addEventListener('click',()=>{
+          nodes.forEach(n=>{if(n.childrenIds&&n.childrenIds.length)treeCollapsed.add(n.id);});
+          roots.forEach(r=>treeCollapsed.delete(r.id)); renderTree();});
+        $('tree-search')?.addEventListener('input',e=>{
+          const q=e.target.value.trim().toLowerCase();
+          box.querySelectorAll('.tree-row').forEach(r=>{
+            r.style.display=(!q||r.dataset.title.includes(q))?'':'none';});
+        });
       }
+
       $('btn-open-tree')?.addEventListener('click',()=>{renderTree();openM('modal-tree');});
       $('btn-open-passport')?.addEventListener('click',()=>{renderTree();openM('modal-tree');});
       $('btn-open-games')?.addEventListener('click',()=>{openM('modal-games');
