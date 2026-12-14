@@ -123,6 +123,34 @@
      * [PLUGIN_HOOK: STATIC_CSS] 每日擴充靜態 CSS 插槽
      * （若使用底部 CosmicZoomApp.registerPlugin({ styles }) 則會自動注入 #plugin-styles-slot）
      * ===================================================================== */
+
+    /* ===== MOBILE_RESPONSIVE_V1 手機橫/豎屏優化 ===== */
+    html,body{height:100dvh}
+    header{padding-top:max(.625rem,env(safe-area-inset-top))!important}
+    footer{padding-bottom:max(.625rem,env(safe-area-inset-bottom))!important}
+    .btn-kid{min-height:40px;touch-action:manipulation}
+    input[type=range]{min-height:32px}
+    [id^="modal-"]>div{max-height:92dvh;overflow-y:auto}
+    /* 豎屏：解說卡改底部抽屜，可收合，3D 畫面保持可見 */
+    @media (orientation:portrait) and (max-width:767px){
+      header{gap:.375rem}
+      header .glass-panel{padding:.4rem .6rem}
+      #info-card-wrapper{top:auto;bottom:7.2rem;left:.5rem;right:.5rem;width:auto;max-height:42dvh}
+      #info-card{max-height:38dvh;padding:.85rem}
+      #info-card-wrapper.card-collapsed #info-card{display:none}
+      footer .glass-panel{padding:.55rem .7rem}
+    }
+    /* 橫屏（手機高度矮）：精簡 HUD，解說卡左側窄欄可捲動 */
+    @media (orientation:landscape) and (max-height:500px){
+      header{padding:.35rem .6rem!important}
+      header h1{font-size:.85rem}
+      #info-card-wrapper{top:3.6rem;left:.5rem;width:min(19rem,42vw);max-height:calc(100dvh - 8.6rem)}
+      #info-card{padding:.7rem;max-height:calc(100dvh - 9.4rem)}
+      #card-title{font-size:1.05rem}
+      footer{padding:.35rem .6rem!important}
+      footer .glass-panel{padding:.45rem .8rem}
+      [id^="modal-"]>div{max-height:96dvh;padding:1rem}
+    }
   </style>
   <style id="plugin-styles-slot"></style>
 </head>
@@ -6221,6 +6249,15 @@
      * 9. POINTER / TOUCH ORBIT DRAG, 3D RAYCASTER CLICK & WHEEL ZOOM
      ********************************************************************/
     const CustomMiniGames = new Map();
+    /* MOBILE_RESPONSIVE_V1: 解說卡收合 + 方向切換重算 */
+    (function(){
+      const btn=document.getElementById('btn-toggle-card');
+      const wrap=document.getElementById('info-card-wrapper');
+      if(btn&&wrap)btn.addEventListener('click',()=>wrap.classList.toggle('card-collapsed'));
+      if(window.innerWidth<768&&window.innerHeight>window.innerWidth&&wrap)
+        wrap.classList.add('card-collapsed');
+    })();
+
     /* ===== 修復補齊：拖曳旋轉 / 滾輪無縫縮放 / 點擊標記跳轉 ===== */
     (function initPointerControls(){
       const el=document.getElementById('canvas-container');
