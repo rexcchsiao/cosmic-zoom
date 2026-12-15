@@ -7937,6 +7937,868 @@ update();
 
 
 
+
+    /* Day03 2026-12-15 Gemini proposal, verbatim plugin */
+CosmicZoomApp.registerPlugin({
+  id: 'day03_immune_wbc_and_bacteriophage',
+  name: '微血管免疫防禦分支（白血球吞噬細菌 ➔ T4噬菌體奈米病毒 ➔ DNA）',
+
+  styles: `
+    .immune-hud-card {
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.90), rgba(15, 118, 110, 0.72));
+      border: 1px solid rgba(94, 234, 212, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .immune-arena-bg {
+      background: radial-gradient(circle at 50% 50%, #2a0a18 0%, #09040e 88%);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+  `,
+
+  /* =================================================================
+   * 右上角導覽列快捷按鈕：一鍵切入微血管免疫戰場
+   * ================================================================= */
+  hudButtons: [
+    {
+      id: 'btn-hud-immune-jump',
+      icon: '🛡️',
+      label: '免疫與病毒',
+      title: '一鍵飛往微血管白血球吞噬細菌與奈米噬菌體路線',
+      className: 'btn-kid glass-panel hover:border-teal-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-teal-300 flex items-center gap-1.5',
+      onClick(app) {
+        const cur = app.state.activeNodeId;
+        const target = cur === 'wbc_phagocytosis' ? 'bacteriophage_virus' : 'wbc_phagocytosis';
+        app.actions.flyToNodeById(target);
+        app.actions.showToast(
+          target === 'wbc_phagocytosis'
+            ? '🛡️ 進入微血管防線：觀察白血球伸出偽足追捕桿菌！'
+            : '👾 放大近百倍：觀察停在細菌背上的奈米機器「T4 噬菌體」！',
+          target === 'wbc_phagocytosis' ? '🛡️' : '👾'
+        );
+      }
+    }
+  ],
+
+  /* =================================================================
+   * 新增生命微觀課綱節點：白血球與桿菌 (10^-4.9m) ➔ T4噬菌體病毒 (10^-6.7m)
+   * ================================================================= */
+  nodes: [
+    {
+      id: 'wbc_phagocytosis',
+      parentId: 'red_blood_cell',
+      parentIds: ['red_blood_cell', 'human_heart_rbc'],
+      childrenIds: ['bacteriophage_virus', 'cell_nucleus'],
+      icon: '🛡️',
+      category: '🧬 生命微觀與免疫防線',
+      branchLabel: '🛡️ 免疫防線路線 (白血球大戰細菌)',
+      branchColor: '#14b8a6',
+      title: '白血球吞噬細菌與 Y 型抗體',
+      subtitle: '在微血管裡變形巡邏的人體免疫小衛兵',
+      logScale: -4.9,
+      sizeText: '白血球約 12 微米・桿菌約 2 微米',
+      kidAnalogy: '如果把旁邊的紅血球當成一台小轎車，白血球就像一台能自由變形伸出機械手臂的「大型裝甲救護車」，而入侵的細菌只像一台亂竄的小滑板車！',
+      description: '在微血管與組織間隙裡，除了負責送氧氣的紅血球，還住著保護我們不生病的「白血球」！仔細看這顆半透明的白血球，肚子裡有特別的「多葉狀細胞核」與消化酵素泡泡（溶體）。當外來的綠色「桿菌」揮動尾巴般的鞭毛入侵時，血液裡的「Y 字形抗體」會先飛過去黏在細菌身上當作追蹤標記，白血球立刻伸出柔軟的「偽足」把細菌抱住吞進肚子裡分解掉！\n（💡 繼續放大細菌表面，竟然還有比細菌小上百倍的神秘奈米訪客——「👾 T4 噬菌體病毒」！）',
+      funFact: '有時候你跌倒擦傷，傷口出現黃白色的「膿」，其實那並不是髒東西，而是英勇的白血球小衛兵為了保護你，跟入侵細菌大戰一場後壯烈犧牲留下的光榮印記喔！',
+      rendererType: 'wbc_phagocytosis',
+      actionLabel: '🛡️ 發射 Y 型抗體標記！加速白血球伸出偽足包圍細菌',
+      huntClue: '我直徑約 12 微米，住在血管裡，身體柔軟會伸出偽足把 2 微米大的入侵細菌吞進肚子裡保護人體！',
+      quiz: {
+        q: '當細菌偷偷跑進我們身體時，血液裡的「白血球」和「紅血球」誰會負責伸出偽足把細菌吞掉保護我們？',
+        options: [
+          '白血球（人體的免疫小衛兵，能變形穿過微血管壁追捕細菌）',
+          '紅血球（放下氧氣改拿武器去打架）',
+          '兩種血球都不管，等細菌自己無聊走掉'
+        ],
+        answerIdx: 0,
+        explain: '紅血球專職攜帶氧氣且沒有細胞核；白血球則是免疫系統主力，能透過趨化性追蹤細菌並進行「吞噬作用 (Phagocytosis)」消滅病原體！'
+      }
+    },
+    {
+      id: 'bacteriophage_virus',
+      parentId: 'wbc_phagocytosis',
+      childrenIds: ['dna'],
+      icon: '👾',
+      category: '🧬 生命微觀與奈米病毒',
+      branchLabel: '👾 奈米病毒世界 (T4 噬菌體)',
+      branchColor: '#2dd4bf',
+      title: 'T4 噬菌體（專門對付細菌的病毒）',
+      subtitle: '長得像外星登月小艇的大自然奈米注射器',
+      logScale: -6.7,
+      sizeText: '總高度約 200 奈米 (0.2 微米)',
+      kidAnalogy: '剛剛已經很小的細菌，在這隻病毒腳下瞬間變成一顆「巨大星球」！噬菌體比細菌小了整整 10 到 50 倍，一般學校的光學顯微鏡完全看不到，必須出動電子顯微鏡才拍得到它！',
+      description: '放大到 200 奈米尺度，降落在細菌表面！這隻外型酷似「阿波羅登月小艇」或「六腳奈米機器人」的生物叫做「T4 噬菌體」——它是一種專門感染細菌、對人類完全無害的病毒！頂端像寶石一樣的「二十面體蛋白質衣殼」裡裝著捲曲的 DNA，下方有可伸縮的螺旋尾鞘與 6 根細長尾絲。當尾絲認出細菌表面並抓緊後，尾鞘就像彈簧針筒一樣「啪！」地往下壓縮，把自己的 DNA 注入細菌體內！\n（💡 點擊或繼續放大一層，直接看它注入的「🧬 DNA 雙股螺旋」遺傳密碼！）',
+      funFact: '病毒究竟算不算「生物」？科學家到現在都把病毒稱為「介於生命與非生命邊緣的奇特存在」——因為它沒有細胞膜也不會自己吃東西呼吸，離開宿主時就像一顆安靜的蛋白質水晶，一旦碰到宿主細胞卻又能瞬間活過來複製上百隻小病毒！',
+      rendererType: 'bacteriophage_virus',
+      actionLabel: '💉 啟動奈米針筒！壓縮尾鞘將發光 DNA 注入細菌',
+      huntClue: '我高約 200 奈米，長得像有二十面體寶石頭與六隻細腳的外星登月小艇，專門降落在細菌表面注入 DNA！',
+      quiz: {
+        q: '小學生常聽到的「細菌」和「病毒（例如噬菌體）」，兩者在大小與構造上有什麼重大差別？',
+        options: [
+          '病毒比細菌大好幾百倍',
+          '細菌是完整的單細胞生物；病毒比細菌還要小約 10~100 倍，沒有細胞構造，只由蛋白質外殼包著 DNA 或 RNA 組成',
+          '細菌和病毒完全一模一樣，只是名字不同'
+        ],
+        answerIdx: 1,
+        explain: '細菌約 1~5 微米，擁有完整細胞壁、細胞膜與核糖體；病毒僅約 20~300 奈米，必須寄生在活細胞內才能複製！'
+      }
+    }
+  ],
+
+  /* =================================================================
+   * 科學紀錄片級寫實電子顯微鏡 / 生物醫學 3D 場景建構器
+   * ================================================================= */
+  renderers: {
+    /* -----------------------------------------------------------------
+     * 寫實 3D 場景 1：微血管內白血球伸出偽足吞噬桿菌 + Y 型 IgG 抗體群
+     * ----------------------------------------------------------------- */
+    wbc_phagocytosis(node, group, helpers) {
+      const { THREE, makeLabelSprite, buildVariableTube, createFresnelSkinMaterial, fbm2D } = helpers;
+
+      // 1. 背景半透明微血管內皮管壁與遠景飄過的紅血球（呼應上一層尺度空間連續感）
+      const vesselWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(4.6, 4.6, 12.0, 36, 1, true),
+        new THREE.MeshStandardMaterial({
+          color: 0x6b1226,
+          side: THREE.BackSide,
+          transparent: true,
+          opacity: 0.22,
+          roughness: 0.45
+        })
+      );
+      vesselWall.rotation.z = Math.PI / 2;
+      group.add(vesselWall);
+
+      // 兩顆背景柔焦紅血球襯托比例（直徑約白血球的 0.6 倍）
+      const bgRbcs = [];
+      [[-3.5, 1.85, -2.1], [3.2, -2.0, -2.4]].forEach(([rx, ry, rz], idx) => {
+        const rGeo = new THREE.SphereGeometry(0.85, 24, 18);
+        const rp = rGeo.attributes.position;
+        for (let i = 0; i < rp.count; i++) {
+          const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i);
+          const r2 = (x * x + z * z) / 0.72;
+          rp.setY(i, y * (0.16 + 0.30 * Math.min(1, r2)));
+        }
+        rGeo.computeVertexNormals();
+        const rMesh = new THREE.Mesh(
+          rGeo,
+          new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.42, transparent: true, opacity: 0.78 })
+        );
+        rMesh.position.set(rx, ry, rz);
+        rMesh.rotation.set(0.6 + idx, 0.4, 0.3);
+        group.add(rMesh);
+        bgRbcs.push(rMesh);
+      });
+
+      // 2. 主角 A：寫實半透明白血球（嗜中性球 / 巨噬細胞），具動態蠕動細胞膜與兩隻伸向右側細菌的吞噬偽足
+      const wbcGroup = new THREE.Group();
+      wbcGroup.position.set(-1.35, 0, 0);
+
+      const wbcGeo = new THREE.SphereGeometry(1.72, 48, 40);
+      // 儲存原始法線方向供每幀有機變形蠕動計算
+      const baseDirs = new Float32Array(wbcGeo.attributes.position.count * 3);
+      for (let i = 0; i < wbcGeo.attributes.position.count; i++) {
+        const vx = wbcGeo.attributes.position.getX(i);
+        const vy = wbcGeo.attributes.position.getY(i);
+        const vz = wbcGeo.attributes.position.getZ(i);
+        const len = Math.max(0.001, Math.hypot(vx, vy, vz));
+        baseDirs[i * 3] = vx / len;
+        baseDirs[i * 3 + 1] = vy / len;
+        baseDirs[i * 3 + 2] = vz / len;
+      }
+
+      const wbcMembraneMat = createFresnelSkinMaterial();
+      wbcMembraneMat.uniforms.uCoreColor.value.setHex(0xcbd5e1);
+      wbcMembraneMat.uniforms.uRimColor.value.setHex(0x5eead4);
+      const wbcSurface = new THREE.Mesh(wbcGeo, wbcMembraneMat);
+      wbcGroup.add(wbcSurface);
+
+      // 內層微絨毛質感半透明細胞質核心
+      const cytoCore = new THREE.Mesh(
+        new THREE.SphereGeometry(1.42, 32, 28),
+        new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          emissive: 0x0f766e,
+          emissiveIntensity: 0.14,
+          transparent: true,
+          opacity: 0.34,
+          roughness: 0.35,
+          depthWrite: false
+        })
+      );
+      wbcGroup.add(cytoCore);
+
+      // 白血球經典特徵：紫藍色「三葉分葉核 (Multi-lobed Nucleus)」(點擊可前往 cell_nucleus)
+      const nucMat = new THREE.MeshStandardMaterial({
+        color: 0x6366f1,
+        emissive: 0x312e81,
+        emissiveIntensity: 0.38,
+        roughness: 0.28
+      });
+      const lobeCoords = [[-0.42, 0.36, 0.05], [-0.52, -0.34, -0.10], [0.16, 0.04, -0.18]];
+      lobeCoords.forEach(([lx, ly, lz]) => {
+        const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.42, 22, 20), nucMat);
+        lobe.scale.set(1.12, 0.88, 0.95);
+        lobe.position.set(lx, ly, lz);
+        lobe.userData.targetNodeId = 'cell_nucleus';
+        wbcGroup.add(lobe);
+      });
+      // 連接分葉核的細染色質絲橋
+      const nucBridge = buildVariableTube([
+        lobeCoords[0].concat([0.11, 0.11]),
+        lobeCoords[2].concat([0.10, 0.10]),
+        lobeCoords[1].concat([0.11, 0.11])
+      ], 14, 10, false);
+      wbcGroup.add(new THREE.Mesh(nucBridge, nucMat));
+
+      // 細胞質內的溶體酵素顆粒 (Lysosomes，負責消化吞進來的細菌)
+      const lysosomeMat = new THREE.MeshStandardMaterial({
+        color: 0x2dd4bf,
+        emissive: 0x0d9488,
+        emissiveIntensity: 0.5,
+        roughness: 0.2
+      });
+      for (let g = 0; g < 18; g++) {
+        const gran = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), lysosomeMat);
+        const ga = (g / 18) * Math.PI * 2;
+        const gr = 0.75 + (g % 3) * 0.24;
+        gran.position.set(Math.cos(ga) * gr, Math.sin(ga * 1.7) * 0.72, Math.sin(ga) * gr * 0.8);
+        wbcGroup.add(gran);
+      }
+      group.add(wbcGroup);
+
+      // 3. 主角 B：入侵的鞭毛桿菌 (Flagellated Bacillus Bacterium，點擊可放大看其表面的噬菌體)
+      const bacteriaGroup = new THREE.Group();
+      bacteriaGroup.position.set(1.95, 0.05, 0.15);
+
+      const bacMat = new THREE.MeshStandardMaterial({
+        color: 0x4ade80,
+        emissive: 0x14532d,
+        emissiveIntensity: 0.28,
+        roughness: 0.30,
+        metalness: 0.08
+      });
+      const bacBodyGeo = buildVariableTube([
+        [-0.65, 0, 0, 0.34, 0.34],
+        [0.0, 0.04, 0, 0.36, 0.36],
+        [0.65, 0, 0, 0.34, 0.34]
+      ], 18, 20, true);
+      const bacBody = new THREE.Mesh(bacBodyGeo, bacMat);
+      bacBody.userData.targetNodeId = 'bacteriophage_virus';
+      bacteriaGroup.add(bacBody);
+
+      // 細菌表面細短菌毛 (Pili)
+      const piliMat = new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.4 });
+      for (let p = 0; p < 22; p++) {
+        const pa = (p / 22) * Math.PI * 2;
+        const px = ((p % 5) - 2) * 0.26;
+        const pilus = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.22, 6), piliMat);
+        pilus.position.set(px, Math.cos(pa) * 0.42, Math.sin(pa) * 0.42);
+        pilus.rotation.x = pa + Math.PI / 2;
+        bacteriaGroup.add(pilus);
+      }
+
+      // 3 條螺旋擺動的細菌長鞭毛 (Helical Flagella)
+      const flagellaGroup = new THREE.Group();
+      for (let f = 0; f < 3; f++) {
+        const fPts = [];
+        for (let s = 0; s <= 24; s++) {
+          const u = s / 24;
+          fPts.push(new THREE.Vector3(
+            0.78 + u * 1.75,
+            Math.sin(u * Math.PI * 4 + f * 2.1) * (0.14 + u * 0.12) + (f - 1) * 0.14,
+            Math.cos(u * Math.PI * 4 + f * 2.1) * (0.14 + u * 0.12)
+          ));
+        }
+        const flagMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fPts), 32, 0.020, 8, false),
+          piliMat
+        );
+        flagellaGroup.add(flagMesh);
+      }
+      bacteriaGroup.add(flagellaGroup);
+      group.add(bacteriaGroup);
+
+      // 4. 精密 Y 字形免疫抗體群 (IgG Antibodies) 飛向並標記桿菌
+      function createYAntibody() {
+        const ab = new THREE.Group();
+        const abMat = new THREE.MeshStandardMaterial({
+          color: 0xfbbf24,
+          emissive: 0xb45309,
+          emissiveIntensity: 0.45,
+          roughness: 0.22,
+          metalness: 0.3
+        });
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.22, 8), abMat);
+        stem.position.y = -0.10;
+        const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.19, 8), abMat);
+        armL.position.set(-0.07, 0.06, 0);
+        armL.rotation.z = 0.62;
+        const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.19, 8), abMat);
+        armR.position.set(0.07, 0.06, 0);
+        armR.rotation.z = -0.62;
+        ab.add(stem, armL, armR);
+        return ab;
+      }
+
+      const antibodies = [];
+      for (let a = 0; a < 9; a++) {
+        const ab = createYAntibody();
+        group.add(ab);
+        antibodies.push({
+          mesh: ab,
+          ang: (a / 9) * Math.PI * 2,
+          off: a * 0.42
+        });
+      }
+
+      const lblWbc = makeLabelSprite('🛡️ 白血球伸出偽足吞噬中 (點細胞核可放大)', 'rgba(8,15,32,0.90)', 'rgba(94,234,212,0.85)', 2.75);
+      lblWbc.position.set(-1.45, 2.38, 0);
+      lblWbc.userData.targetNodeId = 'cell_nucleus';
+      group.add(lblWbc);
+
+      const lblBac = makeLabelSprite('🦠 2微米鞭毛桿菌與Y型抗體 (點我放大看噬菌體)', 'rgba(8,15,32,0.90)', 'rgba(74,222,128,0.88)', 2.95);
+      lblBac.position.set(1.95, 1.58, 0.15);
+      lblBac.userData.targetNodeId = 'bacteriophage_virus';
+      group.add(lblBac);
+
+      return (t, dt, burst) => {
+        // 即時更新白血球細胞膜有機變形 + 朝右側 (+X) 伸出上下環抱偽足杯 (Phagocytic Cup)！
+        const pos = wbcGeo.attributes.position;
+        const reachBoost = 0.68 + Math.sin(t * 1.8) * 0.16 + burst * 0.65;
+        for (let i = 0; i < pos.count; i++) {
+          const dx = baseDirs[i * 3];
+          const dy = baseDirs[i * 3 + 1];
+          const dz = baseDirs[i * 3 + 2];
+
+          const wave = fbm2D(dx * 2.4 + t * 0.55, dy * 2.4 + dz * 1.8, 3) - 0.48;
+          let r = 1.68 + wave * 0.28;
+
+          // 右側 (+X) 上下兩側向外延伸出環抱細菌的立體偽足臂，正中間微凹形成吞噬口
+          if (dx > 0.25) {
+            const forward = (dx - 0.25) / 0.75;
+            const ringRadial = Math.hypot(dy, dz);
+            const armProfile = Math.exp(-Math.pow(ringRadial - 0.52, 2) / 0.085);
+            const cupIndent = Math.exp(-(ringRadial * ringRadial) / 0.06) * 0.38;
+            r += forward * (armProfile * 1.35 * reachBoost - cupIndent);
+          }
+
+          pos.setXYZ(i, dx * r, dy * r, dz * r);
+        }
+        pos.needsUpdate = true;
+        wbcGeo.computeVertexNormals();
+
+        // 細菌掙扎擺動與螺旋鞭毛高速旋轉（當觸發互動時被偽足拉近！）
+        const pullX = 1.95 - burst * 0.68;
+        bacteriaGroup.position.x = pullX + Math.sin(t * 7) * 0.04;
+        bacteriaGroup.position.y = 0.05 + Math.cos(t * 5.5) * 0.06;
+        bacteriaGroup.rotation.z = Math.sin(t * 3.5) * 0.08;
+        flagellaGroup.rotation.x = t * (9.0 + burst * 14.0);
+
+        // Y 型抗體巡航並吸附在桿菌外圍
+        antibodies.forEach((item, idx) => {
+          const orbitR = 0.62 + Math.sin(t * 2.4 + item.off) * (0.28 - burst * 0.16);
+          const ang = item.ang + t * (0.8 + burst * 1.6);
+          const ax = bacteriaGroup.position.x + ((idx % 3) - 1) * 0.48;
+          const ay = bacteriaGroup.position.y + Math.cos(ang) * orbitR;
+          const az = bacteriaGroup.position.z + Math.sin(ang) * orbitR;
+          item.mesh.position.set(ax, ay, az);
+          item.mesh.lookAt(bacteriaGroup.position);
+          item.mesh.rotateX(-Math.PI / 2);
+        });
+
+        bgRbcs.forEach((m, i) => {
+          m.rotation.y = t * 0.25 + i;
+        });
+      };
+    },
+
+    /* -----------------------------------------------------------------
+     * 寫實 3D 場景 2：細菌細胞壁上的 T4 噬菌體奈米機器與 DNA 注射動畫
+     * ----------------------------------------------------------------- */
+    bacteriophage_virus(node, group, helpers) {
+      const { THREE, makeLabelSprite, buildVariableTube, fbm2D, glowTexture } = helpers;
+
+      // 1. 下方巨大彎曲的細菌表面細胞壁（Peptidoglycan Cell Wall，展現細菌比病毒大數十倍的震撼比例！）
+      const wallSeg = 72;
+      const wallGeo = new THREE.SphereGeometry(6.8, wallSeg, 48, 0, Math.PI * 2, 0, Math.PI * 0.36);
+      const wPos = wallGeo.attributes.position;
+      for (let i = 0; i < wPos.count; i++) {
+        const x = wPos.getX(i), y = wPos.getY(i), z = wPos.getZ(i);
+        const bump = (fbm2D(x * 1.4 + 3, z * 1.4 + 7, 3) - 0.5) * 0.14;
+        const len = Math.hypot(x, y, z);
+        wPos.setXYZ(i, (x / len) * (6.8 + bump), (y / len) * (6.8 + bump), (z / len) * (6.8 + bump));
+      }
+      wallGeo.computeVertexNormals();
+
+      const bacterialSurface = new THREE.Mesh(
+        wallGeo,
+        new THREE.MeshStandardMaterial({
+          color: 0x166534,
+          emissive: 0x052e16,
+          emissiveIntensity: 0.25,
+          roughness: 0.68,
+          metalness: 0.08
+        })
+      );
+      bacterialSurface.position.y = -8.45;
+      group.add(bacterialSurface);
+
+      // 細菌表面脂質多醣受體蛋白小柱（噬菌體尾絲抓取的目標）
+      const receptorMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.4 });
+      for (let r = 0; r < 34; r++) {
+        const ra = (r / 34) * Math.PI * 2;
+        const rad = 0.8 + (r % 5) * 0.68;
+        const rx = Math.cos(ra) * rad;
+        const rz = Math.sin(ra) * rad;
+        const ry = Math.sqrt(Math.max(1, 6.8 * 6.8 - rx * rx - rz * rz)) - 8.45;
+        const rec = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.22, 8), receptorMat);
+        rec.position.set(rx, ry + 0.08, rz);
+        group.add(rec);
+      }
+
+      // 建立可重用的高精度 T4 噬菌體建構函式（支援主角高細節與遠景同伴）
+      function buildPhageInstance(isHero) {
+        const phage = new THREE.Group();
+
+        // 蛋白質晶體金屬光澤材質 (Cryo-EM 結構生物學質感)
+        const capsidMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0369a1,
+          emissiveIntensity: 0.24,
+          roughness: 0.16,
+          metalness: 0.42,
+          transparent: true,
+          opacity: isHero ? 0.78 : 0.90,
+          flatShading: true // 凸顯二十面體蛋白質次單元幾何切面！
+        });
+
+        const metalCollarMat = new THREE.MeshStandardMaterial({
+          color: 0x94a3b8,
+          roughness: 0.24,
+          metalness: 0.72
+        });
+
+        // 可隨尾鞘收縮而上下移動的上半部組件 (Head + Collar)
+        const upperAssembly = new THREE.Group();
+
+        // 拉長二十面體蛋白質衣殼頭部 (Prolate Icosahedron Capsid)
+        const headGeo = new THREE.IcosahedronGeometry(0.92, 0);
+        headGeo.scale(0.92, 1.24, 0.92);
+        const capsidMesh = new THREE.Mesh(headGeo, capsidMat);
+        capsidMesh.position.y = 2.65;
+        capsidMesh.userData.targetNodeId = 'dna';
+        upperAssembly.add(capsidMesh);
+
+        // 衣殼稜線晶格邊框強調幾何美感
+        if (isHero) {
+          const edgeWire = new THREE.LineSegments(
+            new THREE.EdgesGeometry(headGeo),
+            new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 })
+          );
+          edgeWire.position.copy(capsidMesh.position);
+          upperAssembly.add(edgeWire);
+
+          // 衣殼內部盤繞的發光病毒 DNA 線團！
+          const dnaPts = [];
+          for (let s = 0; s <= 48; s++) {
+            const u = s / 48;
+            const ang = u * Math.PI * 10;
+            const rad = Math.sin(u * Math.PI) * 0.48;
+            dnaPts.push(new THREE.Vector3(
+              Math.cos(ang) * rad,
+              2.15 + u * 1.0,
+              Math.sin(ang) * rad
+            ));
+          }
+          const coiledDna = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dnaPts), 56, 0.042, 8, false),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a })
+          );
+          coiledDna.userData.targetNodeId = 'dna';
+          upperAssembly.add(coiledDna);
+          phage.userData.coiledDna = coiledDna;
+        }
+
+        // 頸圈與觸鬚環 (Neck & Collar Whiskers)
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.14, 16), metalCollarMat);
+        collar.position.y = 1.48;
+        upperAssembly.add(collar);
+        phage.add(upperAssembly);
+
+        // 中央實心注射內管 (Hollow Core Tail Tube，注射時穿透細胞壁)
+        const coreTube = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.095, 0.095, 1.75, 14),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.18 })
+        );
+        coreTube.position.y = 0.62;
+        phage.add(coreTube);
+
+        // 螺旋收縮尾鞘環疊 (Contractile Helical Tail Sheath Rings)
+        const sheathGroup = new THREE.Group();
+        const sheathRingMat = new THREE.MeshStandardMaterial({
+          color: 0x2dd4bf,
+          emissive: 0x0f766e,
+          emissiveIntensity: 0.22,
+          roughness: 0.25,
+          metalness: 0.55
+        });
+        for (let r = 0; r < 9; r++) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.055, 10, 20), sheathRingMat);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = 0.14 + r * 0.155;
+          sheathGroup.add(ring);
+        }
+        phage.add(sheathGroup);
+
+        // 六角形基板與尾釘 (Hexagonal Baseplate & Base Spikes)
+        const baseplate = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.36, 0.42, 0.14, 6),
+          metalCollarMat
+        );
+        baseplate.position.y = 0.0;
+        phage.add(baseplate);
+
+        // 6 根帶膝關節折角的細長尾絲腳 (6 Jointed Long Tail Fibers，穩穩抓在細菌表面)
+        const fiberMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.28, metalness: 0.5 });
+        for (let leg = 0; leg < 6; leg++) {
+          const la = (leg * Math.PI) / 3;
+          const c = Math.cos(la), s = Math.sin(la);
+          const legGeo = buildVariableTube([
+            [c * 0.34, 0.02, s * 0.34, 0.042, 0.042],   // 基板連接處
+            [c * 1.15, 0.68, s * 1.15, 0.035, 0.035],   // 高聳膝關節折點！
+            [c * 1.85, -0.55, s * 1.85, 0.026, 0.026],  // 小腿斜向踩地
+            [c * 2.02, -1.68, s * 2.02, 0.022, 0.022]   // 尾絲尖端緊抓細菌受體
+          ], 18, 8, true);
+          phage.add(new THREE.Mesh(legGeo, fiberMat));
+        }
+
+        phage.userData.parts = { upperAssembly, sheathGroup, capsidMesh };
+        return phage;
+      }
+
+      // 主角 T4 噬菌體立於正中央細菌頂端
+      const heroPhage = buildPhageInstance(true);
+      heroPhage.position.set(0, -0.05, 0);
+      group.add(heroPhage);
+
+      // 注射中的金色 DNA 光脈衝串（沿中央針管注入細菌內部！）
+      const dnaStreamDots = [];
+      for (let d = 0; d < 10; d++) {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.075, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        const halo = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: glowTexture,
+            color: 0xfacc15,
+            transparent: true,
+            opacity: 0.85,
+            blending: THREE.AdditiveBlending
+          })
+        );
+        halo.scale.set(0.45, 0.45, 1);
+        dot.add(halo);
+        group.add(dot);
+        dnaStreamDots.push({ mesh: dot, off: d / 10 });
+      }
+
+      // 遠景兩隻剛降落在細菌其他位置的同伴噬菌體（增添科學紀錄片臨場感）
+      const bgPhage1 = buildPhageInstance(false);
+      bgPhage1.scale.setScalar(0.48);
+      bgPhage1.position.set(-2.95, -1.15, -1.6);
+      bgPhage1.rotation.z = 0.36;
+      const bgPhage2 = buildPhageInstance(false);
+      bgPhage2.scale.setScalar(0.42);
+      bgPhage2.position.set(3.15, -1.35, -1.9);
+      bgPhage2.rotation.z = -0.40;
+      group.add(bgPhage1, bgPhage2);
+
+      const lblHead = makeLabelSprite('💎 二十面體蛋白質衣殼與內部 DNA (點我放大看 DNA)', 'rgba(8,15,32,0.90)', 'rgba(56,189,248,0.88)', 2.95);
+      lblHead.position.set(0, 4.15, 0);
+      lblHead.userData.targetNodeId = 'dna';
+      group.add(lblHead);
+
+      const lblWall = makeLabelSprite('🦠 下方綠色地面：其實是上一層的「細菌細胞壁」！', 'rgba(8,15,32,0.88)', 'rgba(74,222,128,0.8)', 2.8);
+      lblWall.position.set(0, -2.45, 1.65);
+      group.add(lblWall);
+
+      return (t, dt, burst) => {
+        // 尾鞘收縮注射機械動作（平時微幅呼吸待命，點擊互動按鈕 burst 時像彈簧針筒用力壓下注射！）
+        const contract = Math.max(0, Math.sin(t * 1.6) * 0.15) + burst * 0.72;
+        const clamped = Math.min(0.78, contract);
+
+        const { upperAssembly, sheathGroup } = heroPhage.userData.parts;
+        upperAssembly.position.y = -clamped * 0.85;
+        // 尾鞘壓縮時變短且稍微變粗（真實螺旋蛋白質構型變化！）
+        sheathGroup.scale.set(1 + clamped * 0.28, 1 - clamped * 0.52, 1 + clamped * 0.28);
+
+        if (heroPhage.userData.coiledDna) {
+          heroPhage.userData.coiledDna.rotation.y = t * (1.2 + burst * 5.0);
+        }
+
+        // 發光 DNA 遺傳密碼沿中央注射管往下打進細菌細胞壁內
+        dnaStreamDots.forEach(item => {
+          const prog = (t * (0.65 + burst * 1.8) + item.off) % 1;
+          const startY = 2.35 + upperAssembly.position.y;
+          const endY = -2.15;
+          item.mesh.position.set(0, startY + (endY - startY) * prog, 0);
+          item.mesh.scale.setScalar((0.65 + burst * 0.65) * Math.sin(prog * Math.PI));
+        });
+      };
+    }
+  },
+
+  /* =================================================================
+   * 解說卡互動比較表 Widget：細菌 vs 病毒一眼看懂 + 快速跳轉
+   * ================================================================= */
+  cardWidget(slotEl, node, app) {
+    if (node.id === 'wbc_phagocytosis') {
+      slotEl.innerHTML = `
+        <div class="immune-hud-card rounded-2xl p-3 space-y-2 text-xs">
+          <div class="font-black text-teal-200 flex items-center justify-between">
+            <span>🛡️ 人體免疫三道防線小筆記</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/25 text-teal-100 border border-teal-400/35">吞噬作用</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-slate-950/70 rounded-xl p-1.5 border border-slate-700/50">
+              <div class="text-[10px] text-slate-400">白血球直徑</div>
+              <div class="font-mono font-black text-teal-300">~12 μm</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-1.5 border border-slate-700/50">
+              <div class="text-[10px] text-slate-400">桿菌長度</div>
+              <div class="font-mono font-black text-emerald-300">~2 μm</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-1.5 border border-slate-700/50">
+              <div class="text-[10px] text-slate-400">秘密武器</div>
+              <div class="font-black text-amber-300">偽足＋抗體</div>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="btn-wbc-to-phage" type="button" class="btn-kid flex-1 py-2 px-2.5 rounded-xl bg-teal-500/25 hover:bg-teal-500/40 border border-teal-400/45 text-teal-100 font-bold">
+              👾 放大看細菌背上的病毒
+            </button>
+            <button id="btn-wbc-open-game" type="button" class="btn-kid py-2 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold">
+              🎮 免疫防衛戰
+            </button>
+          </div>
+        </div>
+      `;
+      slotEl.querySelector('#btn-wbc-to-phage')?.addEventListener('click', () => {
+        app.actions.flyToNodeById('bacteriophage_virus');
+      });
+      slotEl.querySelector('#btn-wbc-open-game')?.addEventListener('click', () => {
+        app.openModal('modal-games');
+        document.querySelector('[data-game-tab="immune_defender_game"]')?.click();
+      });
+    } else if (node.id === 'bacteriophage_virus') {
+      slotEl.innerHTML = `
+        <div class="immune-hud-card rounded-2xl p-3 space-y-2 text-xs">
+          <div class="font-black text-cyan-200 flex items-center justify-between">
+            <span>🔬 國小自然必考：細菌 vs 病毒比一比</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/25 text-cyan-100">相差近百倍</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <div class="bg-slate-950/75 rounded-xl p-2 border border-emerald-400/30">
+              <div class="font-black text-emerald-300">🦠 細菌 (~2,000 nm)</div>
+              <div class="text-slate-300 mt-0.5">有完整細胞壁與細胞膜，能自己吸收養分分裂繁殖。</div>
+            </div>
+            <div class="bg-slate-950/75 rounded-xl p-2 border border-sky-400/30">
+              <div class="font-black text-sky-300">👾 病毒 (~200 nm)</div>
+              <div class="text-slate-300 mt-0.5">沒有細胞構造！只是蛋白質衣殼包著 DNA/RNA 的奈米包裹。</div>
+            </div>
+          </div>
+          <button id="btn-phage-to-dna" type="button" class="btn-kid w-full py-2 px-3 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/45 text-indigo-100 font-bold flex items-center justify-center gap-1.5">
+            <span>🧬</span>
+            <span>放大看噬菌體注入的「DNA 雙股螺旋」密碼！</span>
+          </button>
+        </div>
+      `;
+      slotEl.querySelector('#btn-phage-to-dna')?.addEventListener('click', () => {
+        app.actions.flyToNodeById('dna');
+      });
+    }
+  },
+
+  /* =================================================================
+   * 新增互動科學小遊戲：🛡️ 免疫小衛兵指揮官（三波病原體精準防禦戰）
+   * ================================================================= */
+  miniGames: [
+    {
+      id: 'immune_defender_game',
+      label: '🛡️ 免疫小衛兵防衛戰',
+      render(stageEl, app) {
+        const waves = [
+          {
+            badge: '第 1 波警報：擦傷傷口防線',
+            icon: '🦠',
+            enemyName: '綠膿桿菌小隊（大小約 2 微米・有鞭毛）',
+            clue: '這群完整的單細胞細菌正從皮膚小擦傷鑽進微血管！哪一位體型比它大 6 倍的免疫衛兵能直接「伸出偽足」把它們整隻吞進肚子裡消化掉？',
+            options: [
+              { id: 'wbc', label: '🛡️ 派遣「巨噬細胞 / 白血球」伸出偽足吞噬！', correct: true },
+              { id: 'rbc', label: '🩸 派遣「紅血球」拿氧氣球丟它！', correct: false },
+              { id: 'chloroplast', label: '🍃 派遣「植物葉綠體」行光合作用！', correct: false }
+            ],
+            explain: '答對了！白血球（如嗜中性球與巨噬細胞）能變形穿過微血管壁，伸出偽足把入侵細菌包住並用溶體酵素分解！'
+          },
+          {
+            badge: '第 2 波警報：奈米級精準鎖定',
+            icon: '👾',
+            enemyName: '外來呼吸道病毒（大小僅 100 奈米・非常微小）',
+            clue: '病毒比細菌小上幾十倍，還想用表面的棘蛋白鑰匙偷開我們細胞的大門！B 淋巴球應該發射什麼「Y 字形秘密武器」精準黏住病毒表面，讓它開不了門並呼叫白血球來清理？',
+            options: [
+              { id: 'wind', label: '🟡 發射台北 101 的「風阻尼球」！', correct: false },
+              { id: 'antibody', label: '🟨 發射量身打造的「Y 字形免疫抗體」！', correct: true },
+              { id: 'water', label: '💧 只靠普通水分子撞開它！', correct: false }
+            ],
+            explain: '太棒了！Y 字形的「抗體 (Antibody)」就像專屬鎖頭套套，能精準卡住特定病毒表面（中和作用），並當作發光路標通知巨噬細胞來大掃除！'
+          },
+          {
+            badge: '第 3 波警報：大自然裡的細菌剋星',
+            icon: '🚀',
+            enemyName: '超級抗藥性細菌現身！科學家的微觀好幫手是誰？',
+            clue: '科學家在自然界發現一種長得像「外星登月小艇（高約 200 奈米）」的特殊病毒，它完全不會感染人類細胞，卻專門降落在細菌背上消滅壞細菌！請問它的名字是？',
+            options: [
+              { id: 'phage', label: '👾 T4 噬菌體（專門吃細菌的奈米病毒）', correct: true },
+              { id: 'coral', label: '🪸 造礁珊瑚蟲', correct: false },
+              { id: 'neuron', label: '⚡ 大腦神經元', correct: false }
+            ],
+            explain: '完全正確！「噬菌體 (Bacteriophage)」字面意思就是「吃細菌的傢伙」，只會認得細菌表面的受體，是現代醫學研究對抗超級細菌的熱門幫手喔！'
+          }
+        ];
+
+        let stepIdx = 0;
+        let locked = false;
+
+        function renderWave() {
+          if (stepIdx >= waves.length) {
+            stageEl.innerHTML = `
+              <div class="immune-arena-bg rounded-3xl p-6 text-center space-y-4">
+                <div class="text-5xl">🏆🛡️✨</div>
+                <h4 class="text-xl font-black text-teal-300">恭喜完成三波微血管免疫防禦任務！</h4>
+                <p class="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto leading-relaxed">
+                  你已經完全分清楚<strong class="text-teal-300">「12 微米的白血球」</strong>、<strong class="text-emerald-300">「2 微米的細菌」</strong>與<strong class="text-sky-300">「200 奈米的噬菌體病毒」</strong>之間的尺度關係與分工了！
+                </p>
+                <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                  <button id="btn-imm-go-wbc" type="button" class="btn-kid px-4 py-2.5 rounded-xl bg-teal-500 text-slate-950 font-black text-xs sm:text-sm">
+                    🛡️ 去 3D 微血管看白血球吞細菌
+                  </button>
+                  <button id="btn-imm-go-phage" type="button" class="btn-kid px-4 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs sm:text-sm">
+                    👾 去 3D 顯微鏡看 T4 噬菌體注射 DNA
+                  </button>
+                </div>
+              </div>
+            `;
+            stageEl.querySelector('#btn-imm-go-wbc')?.addEventListener('click', () => {
+              app.closeModal('modal-games');
+              app.actions.flyToNodeById('wbc_phagocytosis');
+            });
+            stageEl.querySelector('#btn-imm-go-phage')?.addEventListener('click', () => {
+              app.closeModal('modal-games');
+              app.actions.flyToNodeById('bacteriophage_virus');
+            });
+            return;
+          }
+
+          const w = waves[stepIdx];
+          locked = false;
+
+          stageEl.innerHTML = `
+            <div class="space-y-3.5 text-xs sm:text-sm">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 font-black text-xs">
+                  🚨 ${w.badge}
+                </span>
+                <span class="font-mono font-bold text-teal-300">防禦進度：${stepIdx + 1} / ${waves.length}</span>
+              </div>
+
+              <div class="immune-arena-bg rounded-3xl p-4 sm:p-5 space-y-2.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-900/90 border border-rose-400/40 flex items-center justify-center text-3xl shrink-0">
+                    ${w.icon}
+                  </div>
+                  <div>
+                    <div class="text-[11px] text-rose-300 font-bold">偵測到微觀目標：</div>
+                    <div class="text-base sm:text-lg font-black text-white">${w.enemyName}</div>
+                  </div>
+                </div>
+                <p class="text-slate-200 leading-relaxed pt-1">${w.clue}</p>
+              </div>
+
+              <div id="imm-options-box" class="space-y-2">
+                ${w.options.map((opt, idx) => `
+                  <button type="button" data-opt-idx="${idx}" class="imm-opt-btn btn-kid w-full text-left p-3.5 rounded-2xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/70 font-bold text-slate-100 flex items-center justify-between">
+                    <span>${opt.label}</span>
+                    <span class="text-slate-400">➔</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div id="imm-feedback-box" class="hidden rounded-2xl p-3.5 leading-relaxed"></div>
+            </div>
+          `;
+
+          stageEl.querySelectorAll('.imm-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (locked) return;
+              const chosen = w.options[parseInt(btn.dataset.optIdx, 10)];
+              const fb = stageEl.querySelector('#imm-feedback-box');
+              fb.classList.remove('hidden');
+
+              if (chosen.correct) {
+                locked = true;
+                btn.classList.replace('border-slate-700/70', 'border-emerald-400');
+                btn.classList.add('bg-emerald-950/60');
+                app.sound.playSuccess();
+                fb.className = 'rounded-2xl p-3.5 bg-emerald-950/65 border border-emerald-400/45 text-emerald-100 space-y-2';
+                fb.innerHTML = `
+                  <div class="font-black text-emerald-300">✅ 防禦成功！</div>
+                  <p class="text-xs leading-relaxed">${w.explain}</p>
+                  <button id="btn-imm-next" type="button" class="btn-kid mt-1 px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs">
+                    ${stepIdx === waves.length - 1 ? '🌟 領取 +2⭐ 防疫指揮官獎勵！' : '迎戰下一波 ➔'}
+                  </button>
+                `;
+                fb.querySelector('#btn-imm-next').addEventListener('click', () => {
+                  stepIdx++;
+                  if (stepIdx === waves.length) {
+                    app.actions.addStars(2, '通過微血管免疫小衛兵三波防衛戰！');
+                  }
+                  renderWave();
+                });
+              } else {
+                app.sound.playWrong();
+                btn.classList.replace('border-slate-700/70', 'border-rose-500/70');
+                fb.className = 'rounded-2xl p-3 bg-rose-950/60 border border-rose-400/40 text-rose-200 text-xs font-bold';
+                fb.textContent = '⚠️ 哎呀！這個單位沒辦法對付眼前的目標喔，再換一位免疫小幫手試試看！';
+              }
+            });
+          });
+        }
+
+        renderWave();
+      }
+    }
+  ],
+
+  /* =================================================================
+   * 初始化：更新紅血球節點分岔提示，無縫串接血液循環與免疫防線
+   * ================================================================= */
+  onInit(app) {
+    const rbcNode = app.graph.nodes.get('red_blood_cell');
+    if (rbcNode && !rbcNode.description.includes('白血球')) {
+      rbcNode.description += '\n（💡 微血管探索分岔口：除了直接放大看血漿裡的「💧 水分子」，現在也能切換觀察在微血管裡巡邏抓細菌的「🛡️ 白血球免疫防線與奈米噬菌體病毒」！）';
+      // 將白血球排在紅血球放大路徑的第一順位於血液循環分支自然銜接
+      const idx = rbcNode.childrenIds.indexOf('wbc_phagocytosis');
+      if (idx > 0) {
+        rbcNode.childrenIds.splice(idx, 1);
+        rbcNode.childrenIds.unshift('wbc_phagocytosis');
+        app.graph.selectedChildMap.set('red_blood_cell', 'wbc_phagocytosis');
+        app.actions.rebuildTimelineAndPath(app.state.activeNodeId);
+      }
+    }
+  }
+});
+
     /* ============================================================================
      * [DAILY_PLUGIN_SLOT_END] 每日 09:00 擴充模組專用貼上區結束
      * ============================================================================ */
