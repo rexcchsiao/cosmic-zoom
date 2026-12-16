@@ -8799,6 +8799,679 @@ CosmicZoomApp.registerPlugin({
   }
 });
 
+CosmicZoomApp.registerPlugin({
+  id: 'day04_classroom_tiered_warp_lru',
+  name: '課堂無干擾投影模式、分齡閱讀切換、小小科學家證書 ＆ LRU 記憶體回收與穿梭特效',
+
+  styles: `
+    /* 低年級繪本大字模式優化 */
+    body.reading-tier-low #card-desc {
+      display: none !important;
+    }
+    body.reading-tier-low #card-analogy {
+      font-size: 0.98rem !important;
+      line-height: 1.75 !important;
+      font-weight: 700;
+    }
+    body.reading-tier-low #card-funfact {
+      font-size: 0.88rem !important;
+      line-height: 1.65 !important;
+    }
+
+    /* 課堂大螢幕無干擾投影模式 (Projector Mode) */
+    body.classroom-projector-mode header,
+    body.classroom-projector-mode #info-card-wrapper,
+    body.classroom-projector-mode #neighbor-preview,
+    body.classroom-projector-mode footer {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(8px);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+    header, #info-card-wrapper, #neighbor-preview, footer {
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+    #projector-floating-dock {
+      display: none;
+    }
+    body.classroom-projector-mode #projector-floating-dock {
+      display: flex;
+    }
+
+    .tier-pill-active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border-color: rgba(125, 211, 252, 0.75);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+  `,
+
+  /* =================================================================
+   * 專屬彈窗與投影懸浮列：🎓 小小宇宙科學家榮譽證書生成器 + 📽️ 投影控制列
+   * ================================================================= */
+  modalHtml: `
+    <!-- 課堂投影模式專用底部極簡懸浮控制膠囊 -->
+    <div id="projector-floating-dock" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-full px-4 py-2 items-center gap-2.5 border-amber-400/50 shadow-2xl">
+      <span class="text-xs font-black text-amber-300 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30">
+        📽️ 課堂大螢幕投影中
+      </span>
+      <button id="proj-btn-out" type="button" class="btn-kid px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-200 border border-slate-600">
+        🔭 縮小一層
+      </button>
+      <div class="px-3 py-1 rounded-full bg-slate-950/85 border border-sky-500/30 text-center min-w-[170px]">
+        <div id="proj-node-title" class="text-xs sm:text-sm font-black text-white truncate">🌍 地球</div>
+        <div id="proj-node-scale" class="text-[11px] font-mono text-sky-300">10^7.1 m</div>
+      </div>
+      <button id="proj-btn-in" type="button" class="btn-kid px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white">
+        🔍 放大一層
+      </button>
+      <button id="proj-btn-action" type="button" class="btn-kid px-3 py-1.5 rounded-full bg-indigo-600/80 hover:bg-indigo-500 text-xs font-bold text-white" title="觸發本層 3D 動態特效">
+        ⚡ 互動特效
+      </button>
+      <button id="proj-btn-exit" type="button" class="btn-kid px-3 py-1.5 rounded-full bg-rose-600/85 hover:bg-rose-500 text-xs font-black text-white" title="按鍵盤 P 或 Esc 亦可退出">
+        ✕ 結束投影
+      </button>
+    </div>
+
+    <!-- 🎓 小小宇宙科學家學習榮譽證書彈窗 -->
+    <div id="modal-scientist-cert" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+      <div class="glass-panel rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col p-5 sm:p-6 border-amber-400/45">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-amber-300 flex items-center gap-2">
+              🎓 小小宇宙科學家探索榮譽證書＆效能儀表板
+            </h3>
+            <p class="text-xs text-slate-300 mt-0.5">
+              輸入你的名字與班級，系統會根據你的「護照集章進度」與「星星數量」即時繪製專屬紀念證書！
+            </p>
+          </div>
+          <button data-close-modal="modal-scientist-cert" class="text-slate-400 hover:text-white text-2xl font-bold px-2">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll py-4 space-y-4 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">👦👧 小科學家姓名：</label>
+              <input id="cert-student-name" type="text" maxlength="18" placeholder="例如：王小明" value="小小探險家" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">🏫 學校與年級班別：</label>
+              <input id="cert-student-class" type="text" maxlength="22" placeholder="例如：五年二班" value="自然科學探索班" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white font-bold" />
+            </div>
+            <div class="flex items-end">
+              <button id="btn-cert-refresh" type="button" class="btn-kid w-full py-2 px-3 rounded-xl bg-sky-600/30 hover:bg-sky-500/40 border border-sky-400/40 text-sky-200 font-bold">
+                🔄 更新證書預覽
+              </button>
+            </div>
+          </div>
+
+          <!-- 高解析 Canvas 證書即時預覽區 -->
+          <div class="rounded-2xl p-2.5 bg-slate-950/90 border border-amber-400/30 flex justify-center">
+            <canvas id="cert-preview-canvas" width="1200" height="840" class="w-full max-w-[640px] h-auto rounded-xl shadow-2xl"></canvas>
+          </div>
+
+          <!-- 底部操作與 LRU 記憶體即時狀態列 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="text-[11px] text-slate-400 flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
+              <span>⚡ WebGL 智慧記憶體守護 (LRU)：</span>
+              <span id="lru-status-readout" class="font-mono font-bold text-emerald-300">快取正常</span>
+            </div>
+            <button id="btn-cert-download" type="button" class="btn-kid px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black shadow-lg flex items-center gap-2">
+              <span>💾</span>
+              <span>下載高清 PNG 榮譽證書圖檔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+
+  /* =================================================================
+   * 右上角導覽列快捷按鈕：📽️ 課堂投影模式 ＆ 🎓 學習證書
+   * ================================================================= */
+  hudButtons: [
+    {
+      id: 'btn-hud-projector-mode',
+      icon: '📽️',
+      label: '投影模式',
+      title: '切換課堂大螢幕無干擾投影模式 (快速鍵 P)',
+      className: 'btn-kid glass-panel hover:border-amber-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-amber-200 flex items-center gap-1.5',
+      onClick(app) {
+        if (typeof app._toggleProjectorMode === 'function') {
+          app._toggleProjectorMode();
+        }
+      }
+    },
+    {
+      id: 'btn-hud-certificate',
+      icon: '🎓',
+      label: '科學家證書',
+      title: '檢視探索進度並下載小小宇宙科學家榮譽證書',
+      className: 'btn-kid glass-panel hover:border-emerald-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-emerald-300 flex items-center gap-1.5',
+      onClick(app) {
+        if (typeof app._openCertificateModal === 'function') {
+          app._openCertificateModal();
+        }
+      }
+    }
+  ],
+
+  /* =================================================================
+   * 解說卡內建「低／中／高年級分齡閱讀切換器 ＋ 高年級物理數據實驗室」
+   * ================================================================= */
+  cardWidget(slotEl, node, app) {
+    const tier = app.state.readingTier || 'mid';
+
+    // 高年級專屬：動態計算光速橫越時間、精確米制與相對人體倍數
+    let highGradeBoxHtml = '';
+    if (tier === 'high') {
+      const meters = Math.pow(10, node.logScale);
+      const speedOfLight = 299792458; // m/s
+      const lightSec = meters / speedOfLight;
+
+      let lightTimeText = '';
+      if (lightSec >= 31557600 * 1e8) {
+        lightTimeText = `約 ${(lightSec / (31557600 * 1e8)).toFixed(1)} 億年`;
+      } else if (lightSec >= 31557600) {
+        lightTimeText = `約 ${(lightSec / 31557600).toFixed(1)} 年`;
+      } else if (lightSec >= 60) {
+        lightTimeText = `約 ${(lightSec / 60).toFixed(1)} 分鐘`;
+      } else if (lightSec >= 1e-3) {
+        lightTimeText = `${lightSec.toFixed(3)} 秒`;
+      } else if (lightSec >= 1e-9) {
+        lightTimeText = `${(lightSec * 1e9).toFixed(2)} 奈秒 (ns)`;
+      } else if (lightSec >= 1e-15) {
+        lightTimeText = `${(lightSec * 1e15).toFixed(2)} 飛秒 (fs)`;
+      } else {
+        lightTimeText = `10^${Math.log10(lightSec).toFixed(1)} 秒`;
+      }
+
+      const diffFromHuman = (node.logScale - 0.2).toFixed(1);
+      const unitHint = node.logScale >= 15.98 ? '天文光年級 (ly)'
+        : node.logScale >= 3 ? '公里級 (km)'
+        : node.logScale >= -2 ? '公尺／公分級 (m/cm)'
+        : node.logScale >= -6 ? '光學顯微級：微米 (μm)'
+        : node.logScale >= -9.9 ? '電子顯微級：奈米 (nm)'
+        : '高能粒子級：皮米～飛米 (pm/fm)';
+
+      highGradeBoxHtml = `
+        <div class="rounded-2xl p-3 bg-slate-950/85 border border-sky-400/35 space-y-1.5 text-[11px]">
+          <div class="font-black text-sky-300 flex items-center justify-between">
+            <span>🔬 高年級科學數據探究表</span>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">${unitHint}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <div class="bg-slate-900/90 rounded-xl p-2 border border-slate-800">
+              <div class="text-slate-400 text-[10px]">精確數量級 (SI制)</div>
+              <div class="font-mono font-black text-amber-300">10^${node.logScale} m</div>
+            </div>
+            <div class="bg-slate-900/90 rounded-xl p-2 border border-slate-800">
+              <div class="text-slate-400 text-[10px]">⚡ 光速橫越所需時間</div>
+              <div class="font-mono font-black text-emerald-300">${lightTimeText}</div>
+            </div>
+          </div>
+          <div class="text-slate-300 pt-0.5">
+            📏 與小學生身高 ($10^{0.2}\\text{ m}$) 相比：相差 <strong class="font-mono text-sky-300">10^${diffFromHuman}</strong> 倍
+          </div>
+        </div>
+      `;
+    } else if (tier === 'low') {
+      highGradeBoxHtml = `
+        <div class="rounded-2xl p-2.5 bg-amber-500/15 border border-amber-400/35 text-xs text-amber-100 flex items-center justify-between gap-2">
+          <span>🌱 <strong>低年級繪本大字模式</strong>：點上方「🗣️ 朗讀」聽故事喔！</span>
+        </div>
+      `;
+    }
+
+    slotEl.innerHTML = `
+      <div class="rounded-2xl p-2.5 bg-slate-900/85 border border-slate-700/70 space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-black text-slate-300">📚 分齡閱讀模式：</span>
+          <div class="flex gap-1">
+            <button type="button" data-read-tier="low" class="btn-kid px-2 py-1 rounded-lg border border-slate-700 text-[11px] font-bold ${tier === 'low' ? 'tier-pill-active' : 'bg-slate-800 text-slate-300'}">
+              🌱 低年級
+            </button>
+            <button type="button" data-read-tier="mid" class="btn-kid px-2 py-1 rounded-lg border border-slate-700 text-[11px] font-bold ${tier === 'mid' ? 'tier-pill-active' : 'bg-slate-800 text-slate-300'}">
+              🌿 中年級
+            </button>
+            <button type="button" data-read-tier="high" class="btn-kid px-2 py-1 rounded-lg border border-slate-700 text-[11px] font-bold ${tier === 'high' ? 'tier-pill-active' : 'bg-slate-800 text-slate-300'}">
+              🔬 高年級
+            </button>
+          </div>
+        </div>
+        ${highGradeBoxHtml}
+      </div>
+    `;
+
+    slotEl.querySelectorAll('[data-read-tier]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextTier = btn.getAttribute('data-read-tier');
+        app.state.readingTier = nextTier;
+        document.body.classList.toggle('reading-tier-low', nextTier === 'low');
+        app.sound.playAction();
+        try {
+          localStorage.setItem('cosmic_reading_tier', nextTier);
+        } catch (e) {}
+        // 立即重新渲染當前節點解說卡附加元件
+        app.actions.updateInfoCardForNode(node);
+      });
+    });
+  },
+
+  /* =================================================================
+   * 節點切換連動：更新 LRU 存取時間戳記、觸發智慧記憶體清理與更新投影膠囊
+   * ================================================================= */
+  onNodeChange(node, app) {
+    if (!node) return;
+
+    // 1. 同步更新投影模式底部膠囊資訊
+    const projTitle = document.getElementById('proj-node-title');
+    const projScale = document.getElementById('proj-node-scale');
+    if (projTitle) projTitle.textContent = `${node.icon} ${node.title}`;
+    if (projScale) projScale.textContent = `10^${node.logScale} m (${node.sizeText})`;
+
+    // 2. 更新 LRU 存取計數並執行安全 GPU 記憶體回收
+    if (app._lruTracker) {
+      app._lruTouch(node.id);
+      app._lruEnforceBudget();
+    }
+  },
+
+  /* =================================================================
+   * 每幀動畫更新：跨尺度雙向星塵／量子微粒穿梭隧道 (3D Warp Dust Field)
+   * ================================================================= */
+  onFrame(elapsed, dt, app) {
+    if (!app._warpField) return;
+    const { points, material, velocities, count } = app._warpField;
+
+    // 計算當前對數導覽縮放瞬時速度 (zoomVel > 0 代表往微觀放大，< 0 代表往宇宙縮小)
+    const prevNav = app._lastNavPos !== undefined ? app._lastNavPos : app.state.navPos;
+    const rawVel = dt > 0.0001 ? (app.state.navPos - prevNav) / dt : 0;
+    app._lastNavPos = app.state.navPos;
+
+    // 平滑濾波避免閃爍
+    app._smoothZoomVel = (app._smoothZoomVel || 0) * 0.86 + rawVel * 0.14;
+    const speedMag = Math.abs(app._smoothZoomVel);
+
+    if (speedMag < 0.04) {
+      points.visible = false;
+      material.opacity = 0;
+      return;
+    }
+
+    points.visible = true;
+    const intensity = Math.min(1, (speedMag - 0.04) / 2.2);
+    material.opacity = intensity * 0.68;
+
+    // 放大往微觀時呈現量子青金色；縮小往宇宙時呈現深空星雲藍紫色
+    if (app._smoothZoomVel > 0) {
+      material.color.setRGB(0.45, 0.90, 0.98);
+    } else {
+      material.color.setRGB(0.68, 0.58, 1.0);
+    }
+
+    const posAttr = points.geometry.attributes.position;
+    const dirSign = app._smoothZoomVel >= 0 ? 1 : -1;
+    const stepZ = dirSign * Math.min(28, speedMag * 6.5) * dt;
+
+    for (let i = 0; i < count; i++) {
+      let z = posAttr.getZ(i) + stepZ * velocities[i];
+      if (z > 13.5) z = -18.0 + (z - 13.5) % 31.5;
+      if (z < -18.0) z = 13.5 - (-18.0 - z) % 31.5;
+      posAttr.setZ(i, z);
+    }
+    posAttr.needsUpdate = true;
+    points.rotation.z = elapsed * 0.08 * dirSign;
+  },
+
+  /* =================================================================
+   * 系統啟動初始化：建立 3D 穿梭微粒層、LRU 回收器、投影快捷鍵與證書繪製器
+   * ================================================================= */
+  onInit(app) {
+    const { THREE, scene, sceneCache, worldOrbitGroup } = app.three;
+
+    // 1. 載入儲存的分齡閱讀偏好
+    try {
+      const savedTier = localStorage.getItem('cosmic_reading_tier');
+      if (savedTier && ['low', 'mid', 'high'].includes(savedTier)) {
+        app.state.readingTier = savedTier;
+        document.body.classList.toggle('reading-tier-low', savedTier === 'low');
+      }
+    } catch (e) {}
+
+    // 2. 建立環繞攝影機視錐的「跨尺度 3D 穿梭星塵微粒隧道」
+    const warpCount = 320;
+    const warpGeo = new THREE.BufferGeometry();
+    const warpPos = new Float32Array(warpCount * 3);
+    const warpVel = new Float32Array(warpCount);
+
+    for (let i = 0; i < warpCount; i++) {
+      // 中空環狀圓柱分佈，避開畫面正中央主角模型，從螢幕四周邊緣掠過最具穿梭感且不擋視線！
+      const radius = 2.2 + Math.random() * 6.8;
+      const angle = Math.random() * Math.PI * 2;
+      warpPos[i * 3] = Math.cos(angle) * radius;
+      warpPos[i * 3 + 1] = Math.sin(angle) * radius;
+      warpPos[i * 3 + 2] = -18.0 + Math.random() * 31.5;
+      warpVel[i] = 0.65 + Math.random() * 0.85;
+    }
+    warpGeo.setAttribute('position', new THREE.BufferAttribute(warpPos, 3));
+
+    const warpMat = new THREE.PointsMaterial({
+      size: 0.22,
+      map: app.helpers.glowTexture,
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const warpPoints = new THREE.Points(warpGeo, warpMat);
+    warpPoints.visible = false;
+    warpPoints.frustumCulled = false;
+    scene.add(warpPoints);
+
+    app._warpField = {
+      points: warpPoints,
+      material: warpMat,
+      velocities: warpVel,
+      count: warpCount
+    };
+
+    // 3. 智慧型 LRU 3D 場景記憶體自動回收引擎 (VRAM Guard)
+    const MAX_CACHED_SCENES = 12;
+    // 豁免高運算成本的程序化 DEM 地形節點，避免重複烘培 768x768 衛星高度圖
+    const PINNED_HEAVY_IDS = new Set(['earth', 'asia', 'taiwan', 'africa_savanna']);
+    const sharedGlowTex = app.helpers.glowTexture;
+
+    app._lruTracker = new Map();
+    app._lruDisposedTotal = 0;
+    let accessClock = 1;
+
+    app._lruTouch = function (nodeId) {
+      app._lruTracker.set(nodeId, accessClock++);
+    };
+
+    app._lruEnforceBudget = function () {
+      if (sceneCache.size <= MAX_CACHED_SCENES) {
+        updateLruReadout();
+        return;
+      }
+
+      // 找出當前路徑鄰近 +-2 層級節點加以保護，絕不回收正在淡入淡出的鄰居
+      const activePath = app.graph.getActivePath();
+      const curIdx = Math.round(app.state.navPos);
+      const protectedIds = new Set(PINNED_HEAVY_IDS);
+      protectedIds.add(app.state.activeNodeId);
+      for (let offset = -2; offset <= 2; offset++) {
+        const neighbor = activePath[curIdx + offset];
+        if (neighbor) protectedIds.add(neighbor.id);
+      }
+
+      // 收集可安全淘汰的候選快取並依最久未使用排序
+      const candidates = [];
+      for (const key of sceneCache.keys()) {
+        if (!protectedIds.has(key)) {
+          candidates.push({ id: key, lastUsed: app._lruTracker.get(key) || 0 });
+        }
+      }
+      candidates.sort((a, b) => a.lastUsed - b.lastUsed);
+
+      while (sceneCache.size > MAX_CACHED_SCENES && candidates.length > 0) {
+        const victim = candidates.shift();
+        const entry = sceneCache.get(victim.id);
+        if (!entry) continue;
+
+        if (entry.group.parent) {
+          entry.group.parent.remove(entry.group);
+        }
+        entry.group.traverse(obj => {
+          if (obj.geometry) {
+            obj.geometry.dispose();
+          }
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach(m => {
+              // 僅釋放專屬動態貼圖，保留全域共用貼圖 (如 glowTexture 或快取地球貼圖)
+              ['map', 'bumpMap', 'roughnessMap'].forEach(tKey => {
+                const tex = m[tKey];
+                if (tex && tex !== sharedGlowTex && !victim.id.includes('earth')) {
+                  // 地球共用貼圖不釋放，其餘節點如 LabelSprite CanvasTexture 安全釋放
+                  if (obj.isSprite) tex.dispose();
+                }
+              });
+              m.dispose();
+            });
+          }
+        });
+
+        sceneCache.delete(victim.id);
+        app._lruTracker.delete(victim.id);
+        app._lruDisposedTotal++;
+      }
+      updateLruReadout();
+    };
+
+    function updateLruReadout() {
+      const el = document.getElementById('lru-status-readout');
+      if (el) {
+        el.textContent = `活躍場景 ${sceneCache.size}/${MAX_CACHED_SCENES} (已自動回收 ${app._lruDisposedTotal} 個舊場景)`;
+      }
+    }
+
+    // 4. 課堂大螢幕無干擾投影模式控制與鍵盤快捷鍵
+    app._toggleProjectorMode = function (forceState) {
+      const next = typeof forceState === 'boolean'
+        ? forceState
+        : !document.body.classList.contains('classroom-projector-mode');
+      document.body.classList.toggle('classroom-projector-mode', next);
+      app.sound.playAction();
+      if (next) {
+        const curNode = app.graph.nodes.get(app.state.activeNodeId);
+        if (curNode) {
+          document.getElementById('proj-node-title').textContent = `${curNode.icon} ${curNode.title}`;
+          document.getElementById('proj-node-scale').textContent = `10^${curNode.logScale} m (${curNode.sizeText})`;
+        }
+        app.actions.showToast('📽️ 已開啟課堂大螢幕投影模式（按 P 或 Esc 鍵可恢復完整介面）', '📽️');
+      } else {
+        app.actions.showToast('📖 已恢復完整教學解說介面', '✨');
+      }
+    };
+
+    document.getElementById('proj-btn-out')?.addEventListener('click', () => {
+      document.getElementById('btn-zoom-out')?.click();
+    });
+    document.getElementById('proj-btn-in')?.addEventListener('click', () => {
+      document.getElementById('btn-zoom-in')?.click();
+    });
+    document.getElementById('proj-btn-action')?.addEventListener('click', () => {
+      document.getElementById('btn-3d-action')?.click();
+    });
+    document.getElementById('proj-btn-exit')?.addEventListener('click', () => {
+      app._toggleProjectorMode(false);
+    });
+
+    window.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'p' || e.key === 'P') {
+        app._toggleProjectorMode();
+      } else if (e.key === 'Escape' && document.body.classList.contains('classroom-projector-mode')) {
+        app._toggleProjectorMode(false);
+      }
+    });
+
+    // 5. 🎓 小小宇宙科學家高清 Canvas 證書繪製與 PNG 下載引擎
+    function drawScientistCertificate() {
+      const cvs = document.getElementById('cert-preview-canvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      const W = cvs.width;
+      const H = cvs.height;
+
+      const studentName = (document.getElementById('cert-student-name')?.value || '').trim() || '小小探險家';
+      const studentClass = (document.getElementById('cert-student-class')?.value || '').trim() || '自然科學探索班';
+
+      const totalNodes = app.graph.nodes.size;
+      let visitedCount = 0;
+      for (const id of app.state.visitedNodes) {
+        if (app.graph.nodes.has(id)) visitedCount++;
+      }
+      const stars = app.state.stars || 0;
+      const ratio = visitedCount / Math.max(1, totalNodes);
+
+      let rankTitle = '🌟 星際見習探險員';
+      if (ratio >= 0.85 || stars >= 15) rankTitle = '👑 終極量子與宇宙雙料大師';
+      else if (ratio >= 0.55 || stars >= 8) rankTitle = '🔭 跨尺度資深自然科學家';
+      else if (ratio >= 0.30 || stars >= 3) rankTitle = '🚀 太陽系與微觀世界領航員';
+
+      // 深空星雲漸層底圖
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#04091a');
+      bg.addColorStop(0.5, '#0c1b3a');
+      bg.addColorStop(1, '#071226');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 星點與星雲光暈裝飾
+      const glowL = ctx.createRadialGradient(220, 180, 10, 220, 180, 340);
+      glowL.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+      glowL.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = glowL;
+      ctx.fillRect(0, 0, W, H);
+
+      const glowR = ctx.createRadialGradient(980, 660, 10, 980, 660, 360);
+      glowR.addColorStop(0, 'rgba(245, 158, 11, 0.18)');
+      glowR.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = glowR;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let s = 0; s < 110; s++) {
+        const sx = (Math.sin(s * 78.233) * 0.5 + 0.5) * W;
+        const sy = (Math.cos(s * 43.129) * 0.5 + 0.5) * H;
+        const sr = 0.8 + (s % 3) * 0.9;
+        ctx.fillStyle = s % 4 === 0 ? 'rgba(253, 224, 71, 0.7)' : 'rgba(224, 242, 254, 0.65)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 雙層燙金天文台證書外框
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+
+      // 頂部徽章與主標題
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('COSMIC & MICROSCOPIC OBSERVATORY ・ 宇宙微觀放大鏡科學教育計畫', W / 2, 125);
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = '900 54px "Noto Sans TC", sans-serif';
+      ctx.fillText('小小宇宙科學家 探索榮譽證書', W / 2, 198);
+
+      // 分隔金線
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(260, 228);
+      ctx.lineTo(W - 260, 228);
+      ctx.stroke();
+
+      // 授證學生姓名與班級
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '500 24px "Noto Sans TC", sans-serif';
+      ctx.fillText(`茲證明  ${studentClass}`, W / 2, 290);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 64px "Noto Sans TC", sans-serif';
+      ctx.fillText(studentName, W / 2, 372);
+
+      // 姓名底線
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(390, 394);
+      ctx.lineTo(W - 390, 394);
+      ctx.stroke();
+
+      // 科學探索成就說明
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 24px "Noto Sans TC", sans-serif';
+      ctx.fillText('成功駕駛宇宙微觀放大鏡，完成從浩瀚可觀測宇宙 (10^26.9 m)', W / 2, 452);
+      ctx.fillText('一路深入至終極量子夸克世界 (10^-18 m) 的跨越 45 個數量級奇幻科學旅程！', W / 2, 490);
+
+      // 三格成就數據勳章框
+      const stats = [
+        { label: '榮獲科學家頭銜', val: rankTitle, col: '#fde68a' },
+        { label: '護照已探索尺度集章', val: `${visitedCount} / ${totalNodes} 個尺度`, col: '#6ee7b7' },
+        { label: '科學問答與任務星星', val: `⭐ ${stars} 顆榮譽星`, col: '#7dd3fc' }
+      ];
+      stats.forEach((st, idx) => {
+        const bx = 110 + idx * 335;
+        const by = 540;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.fillRect(bx, by, 310, 118);
+        ctx.strokeRect(bx, by, 310, 118);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
+        ctx.fillText(st.label, bx + 155, by + 40);
+
+        ctx.fillStyle = st.col;
+        ctx.font = '900 24px "Noto Sans TC", sans-serif';
+        ctx.fillText(st.val, bx + 155, by + 84);
+      });
+
+      // 日期與天文台簽章
+      const now = new Date();
+      const dateStr = `${now.getFullYear()} 年 ${String(now.getMonth() + 1).padStart(2, '0')} 月 ${String(now.getDate()).padStart(2, '0')} 日`;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 20px "Noto Sans TC", sans-serif';
+      ctx.fillText(`頒發日期：${dateStr}   ｜   🔭 宇宙微觀放大鏡自然科學實驗室 認證`, W / 2, 742);
+    }
+
+    document.getElementById('btn-cert-refresh')?.addEventListener('click', () => {
+      app.sound.playAction();
+      drawScientistCertificate();
+    });
+    document.getElementById('cert-student-name')?.addEventListener('input', drawScientistCertificate);
+    document.getElementById('cert-student-class')?.addEventListener('input', drawScientistCertificate);
+
+    document.getElementById('btn-cert-download')?.addEventListener('click', () => {
+      drawScientistCertificate();
+      const cvs = document.getElementById('cert-preview-canvas');
+      if (!cvs) return;
+      const studentName = (document.getElementById('cert-student-name')?.value || '小小探險家').trim();
+      const link = document.createElement('a');
+      link.download = `宇宙微觀科學家證書_${studentName}.png`;
+      link.href = cvs.toDataURL('image/png');
+      link.click();
+      app.sound.playSuccess();
+      app.actions.showToast('🎓 已成功匯出高清 PNG 科學家榮譽證書！', '🌟');
+    });
+
+    app._openCertificateModal = function () {
+      updateLruReadout();
+      drawScientistCertificate();
+      app.openModal('modal-scientist-cert');
+    };
+
+    // 初次觸發當前節點卡片刷新以顯示分齡切換器
+    const initNode = app.graph.nodes.get(app.state.activeNodeId);
+    if (initNode) {
+      app._lruTouch(initNode.id);
+      app.actions.updateInfoCardForNode(initNode);
+    }
+  }
+});
+
     /* ============================================================================
      * [DAILY_PLUGIN_SLOT_END] 每日 09:00 擴充模組專用貼上區結束
      * ============================================================================ */
