@@ -9472,6 +9472,889 @@ CosmicZoomApp.registerPlugin({
   }
 });
 
+    /* Day05 2026-12-17 */
+    CosmicZoomApp.registerPlugin({
+      id: 'day05_mineral_quartz_and_sio2_lattice',
+      name: '大地岩石與礦物晶格分支（天然六角石英晶簇 ➔ SiO₂ 矽氧四面體晶格 ➔ 原子）',
+    
+      styles: `
+        .mineral-telemetry-card {
+          background: linear-gradient(135deg, rgba(23, 37, 84, 0.90), rgba(59, 7, 100, 0.72));
+          border: 1px solid rgba(165, 180, 252, 0.38);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .mohs-scratch-stage {
+          background: radial-gradient(circle at 50% 45%, #1e293b 0%, #090d16 88%);
+          border: 1px solid rgba(148, 163, 184, 0.32);
+        }
+      `,
+    
+      /* =================================================================
+       * 右上角導覽列快捷按鈕：一鍵進入大地礦物與晶格世界
+       * ================================================================= */
+      hudButtons: [
+        {
+          id: 'btn-hud-mineral-jump',
+          icon: '💎',
+          label: '岩石與晶格',
+          title: '一鍵飛往天然六角石英水晶簇與奈米矽氧晶格路線',
+          className: 'btn-kid glass-panel hover:border-indigo-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-indigo-200 flex items-center gap-1.5',
+          onClick(app) {
+            const cur = app.state.activeNodeId;
+            const target = cur === 'quartz_geode_cluster' ? 'sio2_crystal_lattice' : 'quartz_geode_cluster';
+            app.actions.flyToNodeById(target);
+            app.actions.showToast(
+              target === 'quartz_geode_cluster'
+                ? '💎 進入大地礦物路線：微距觀察花崗岩母岩上的六角石英水晶簇！'
+                : '🔬 放大三千萬倍：看矽原子與氧原子如何搭出堅固的四面體晶格！',
+              target === 'quartz_geode_cluster' ? '💎' : '🔬'
+            );
+          }
+        }
+      ],
+    
+      /* =================================================================
+       * 新增地球科學與物質科學節點：天然石英晶簇 (10^-1.3m) ➔ SiO₂ 晶格 (10^-8.8m)
+       * ================================================================= */
+      nodes: [
+        {
+          id: 'quartz_geode_cluster',
+          parentId: 'taiwan',
+          childrenIds: ['sio2_crystal_lattice'],
+          icon: '💎',
+          category: '🪨 大地岩石與礦物分支',
+          branchLabel: '💎 岩石與石英礦物路線 (地球科學)',
+          branchColor: '#818cf8',
+          title: '岩石裡的寶藏：石英水晶簇與花崗岩礦物',
+          subtitle: '不用人工切割、大自然自己長出的完美六角透明寶石柱',
+          logScale: -1.3,
+          sizeText: '晶簇寬約 5 公分 (0.05 公尺)',
+          kidAnalogy: '這一小叢透明水晶大約跟一顆雞蛋差不多大，但它硬到就算拿美工刀或鐵釘用力刮它，水晶完全不會受傷，反而是鐵釘會被磨鈍喔！',
+          description: '從台灣壯麗的中央山脈岩脈與金門花崗岩拉近觀察！岩石並不是單一種東西，而是由好幾種「礦物」拼成的天然馬賽克：底層母岩裡有肉粉紅色的「正長石」、一閃一閃像黑色薄塑膠片的「黑雲母」，以及往上長出一根根晶瑩剔透六角柱、頂端尖尖的「石英（透明的石英就叫做水晶）」！\n（💡 為什麼沒有人拿刀去削它，水晶自己卻能長出這麼整齊的六角柱面？繼續放大進奈米晶格找答案！）',
+          funFact: '海灘上亮晶晶的白色細沙，裡面最多的成分就是細小的「石英砂」！工程師把石英砂提煉出超高純度的「矽」，就能做出手機與電腦裡最聰明的微處理器晶片喔！',
+          rendererType: 'quartz_geode_cluster',
+          actionLabel: '🔦 轉動探照光束！觀察六角晶面折射彩虹光斑與雲母閃光',
+          huntClue: '我寬約 5 公分，長在花崗岩母岩上，是一叢透明堅硬的六角柱狀天然礦物，硬到連鋼刀都刮不傷！',
+          quiz: {
+            q: '國小自然課常觀察的「花崗岩」，主要是由哪三種常見礦物顆粒組合而成的？',
+            options: [
+              '石英、長石、雲母',
+              '塑膠、玻璃、鐵塊',
+              '珊瑚、貝殼、海草'
+            ],
+            answerIdx: 0,
+            explain: '花崗岩是典型的火成岩，主要由半透明或白色的「石英」、肉紅或乳白色的「長石」，以及片狀閃亮的「黑雲母／白雲母」三種礦物結晶組成！'
+          }
+        },
+        {
+          id: 'sio2_crystal_lattice',
+          parentId: 'quartz_geode_cluster',
+          parentIds: ['quartz_geode_cluster', 'microchip'],
+          childrenIds: ['atom'],
+          icon: '🔷',
+          category: '🪨 礦物晶格與奈米結構',
+          branchLabel: '🔷 石英 SiO₂ 矽氧四面體晶格',
+          branchColor: '#6366f1',
+          title: '石英奈米晶格（SiO₂ 矽氧四面體）',
+          subtitle: '像立體金字塔鐵架一樣緊緊鎖死的原子建築',
+          logScale: -8.8,
+          sizeText: '晶格觀察區約 1.5 奈米',
+          kidAnalogy: '就像遊樂場裡用三角鐵管搭成的「立體金字塔攀爬架」！因為三角形和四面體是最穩固、最不容易變形的形狀，難怪外面的石英水晶會那麼堅硬！',
+          description: '用 X 光晶體繞射放大三千萬倍走進石英水晶肚子裡！每一顆藍紫色的「矽原子 (Si)」都坐在正中央，伸出四隻共價鍵手臂緊緊抓住周圍 4 顆紅色的「氧原子 (O)」，組成一顆顆正三角形金字塔般的「矽氧四面體」；而且每一顆氧原子都同時被隔壁的四面體共用牽住，一圈圈繞出「六角螺旋通道」——微觀的六角螺旋晶格，一路放大就長成了肉眼可見的六角柱水晶！\n（💡 繼續放大一層，就能進入單一顆「⚛️ 原子與電子雲」內部！）',
+          funFact: '石英晶格還有一種超能力叫「壓電效應」：只要輕輕擠壓它就會產生微小電壓；反過來通電給它，它每秒鐘就會精準震動 32,768 次！全世界的「石英錶」和電腦計時器就是靠它來準確報時的喔！',
+          rendererType: 'sio2_crystal_lattice',
+          actionLabel: '⚡ 啟動壓電效應！擠壓矽氧晶格產生精準高頻諧振電火花',
+          huntClue: '我寬約 1.5 奈米，藏在石英水晶裡面，由矽原子與氧原子搭成超堅固的立體四面體金字塔網架！',
+          quiz: {
+            q: '為什麼天然石英水晶這麼堅硬（莫氏硬度達 7），而且外表會自然長成整齊的六角柱形狀？',
+            options: [
+              '因為古人拿尺和膠水在山洞裡黏出來的',
+              '因為內部的矽原子與氧原子以堅固的「四面體立體晶格」呈六角螺旋規律排列並緊緊鎖住',
+              '因為石英裡面裝滿了液態水'
+            ],
+            answerIdx: 1,
+            explain: '礦物的巨觀晶形與物理硬度取決於內部原子的排列方式：石英的 SiO₂ 透過三維共價網狀結構緊密連接成六方螺旋晶系，因此硬度高且具六角柱晶形！'
+          }
+        }
+      ],
+    
+      /* =================================================================
+       * 科學紀錄片級寫實礦物光學與晶體學 3D 場景建構器
+       * ================================================================= */
+      renderers: {
+        /* -----------------------------------------------------------------
+         * 寫實 3D 場景 1：花崗岩母岩（正長石＋黑雲母片）上的六方柱雙錐透明石英水晶簇
+         * ----------------------------------------------------------------- */
+        quartz_geode_cluster(node, group, helpers) {
+          const { THREE, makeLabelSprite, fbm2D, hash2D, glowTexture } = helpers;
+    
+          // 1. 建立程序化花崗岩斑晶紋理（石英灰白斑點 + 肉粉紅正長石 + 黑雲母晶粒）
+          const granCvs = document.createElement('canvas');
+          granCvs.width = 512;
+          granCvs.height = 512;
+          const gctx = granCvs.getContext('2d');
+          gctx.fillStyle = '#64748b';
+          gctx.fillRect(0, 0, 512, 512);
+          const grainPalette = ['#e2a898', '#d48c78', '#cbd5e1', '#f1f5f9', '#1e293b', '#0f172a'];
+          for (let i = 0; i < 1600; i++) {
+            const gx = hash2D(i, 3.1) * 512;
+            const gy = hash2D(7.7, i) * 512;
+            const gr = 3 + hash2D(i, i * 1.3) * 11;
+            gctx.fillStyle = grainPalette[i % grainPalette.length];
+            gctx.globalAlpha = 0.65;
+            gctx.beginPath();
+            gctx.ellipse(gx, gy, gr, gr * 0.72, hash2D(i, 9.2) * Math.PI, 0, Math.PI * 2);
+            gctx.fill();
+          }
+          const graniteTex = new THREE.CanvasTexture(granCvs);
+          graniteTex.encoding = THREE.sRGBEncoding;
+    
+          // 凹凸自然岩石母岩基座 (FBM 3D 位移岩石塊，絕非呆板圓柱)
+          const rockGeo = new THREE.DodecahedronGeometry(2.55, 4);
+          const rPos = rockGeo.attributes.position;
+          for (let i = 0; i < rPos.count; i++) {
+            let x = rPos.getX(i), y = rPos.getY(i), z = rPos.getZ(i);
+            const n = fbm2D(x * 1.35 + 4.2, z * 1.35 + y * 0.9, 4);
+            const crag = 0.78 + n * 0.42;
+            x *= crag * 1.28;
+            z *= crag * 1.15;
+            // 壓成厚實穩重的母岩底座，上方微凹承托水晶簇
+            y = y > 0 ? y * 0.36 - 0.15 : y * 0.58 - 0.15;
+            rPos.setXYZ(i, x, y, z);
+          }
+          rockGeo.computeVertexNormals();
+    
+          const matrixRock = new THREE.Mesh(
+            rockGeo,
+            new THREE.MeshStandardMaterial({
+              map: graniteTex,
+              bumpMap: graniteTex,
+              bumpScale: 0.06,
+              roughness: 0.86,
+              metalness: 0.06
+            })
+          );
+          matrixRock.position.y = -1.65;
+          matrixRock.castShadow = true;
+          matrixRock.receiveShadow = true;
+          group.add(matrixRock);
+    
+          // 母岩上共生的肉粉紅色「正長石塊狀晶體」與金屬片狀反光「黑雲母疊層」
+          const feldsparMat = new THREE.MeshStandardMaterial({ color: 0xd98a76, roughness: 0.58, metalness: 0.05 });
+          [[-1.85, -1.22, 0.85, 0.52], [1.78, -1.28, 0.72, 0.46], [-1.35, -1.30, -1.25, 0.48]].forEach(([fx, fy,fz, sz], idx) => {
+            const feld = new THREE.Mesh(new THREE.BoxGeometry(sz * 1.25, sz * 0.82, sz), feldsparMat);
+            feld.position.set(fx, fy, fz);
+            feld.rotation.set(0.25 * idx, 0.6 + idx, -0.18);
+            group.add(feld);
+          });
+    
+          const micaMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.12, metalness: 0.82 });
+          [[1.32, -1.18, 1.15], [-0.95, -1.15, 1.48]].forEach(([mx, my, mz], idx) => {
+            for (let s = 0; s < 4; s++) {
+              const sheet = new THREE.Mesh(new THREE.CylinderGeometry(0.36 - s * 0.03, 0.36 - s * 0.03, 0.025, 6), micaMat);
+              sheet.position.set(mx, my + s * 0.032, mz);
+              sheet.rotation.set(0.22, idx * 0.8, -0.15);
+              group.add(sheet);
+            }
+          });
+    
+          // 2. 結晶學精確幾何：自訂六方柱 + 六面菱面體尖端 (Hexagonal Prism + Pyramid Termination)
+          function buildHexQuartzCrystalGeometry(radius, shaftHeight, tipHeight) {
+            const positions = [];
+            const indices = [];
+    
+            // 底部 6 頂點 (0..5)、柱頂肩部 6 頂點 (6..11)、尖端頂點 (12)、底心 (13)
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3;
+              // 真實天然石英六個柱面寬度會有些微不均等自然感
+              const asym = i % 2 === 0 ? 1.04 : 0.96;
+              const x = Math.cos(a) * radius * asym;
+              const z = Math.sin(a) * radius * asym;
+              positions.push(x, 0, z);
+            }
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3;
+              const asym = i % 2 === 0 ? 1.04 : 0.96;
+              // 往上極微幅收斂約 3% 更顯自然晶體挺拔感
+              const x = Math.cos(a) * radius * asym * 0.97;
+              const z = Math.sin(a) * radius * asym * 0.97;
+              positions.push(x, shaftHeight, z);
+            }
+            // 頂端錐尖 (12) 與底心 (13)
+            positions.push(0, shaftHeight + tipHeight, 0);
+            positions.push(0, 0, 0);
+    
+            for (let i = 0; i < 6; i++) {
+              const next = (i + 1) % 6;
+              const b0 = i, b1 = next;
+              const t0 = i + 6, t1 = next + 6;
+              // 六個側面長方晶面
+              indices.push(b0, b1, t1, b0, t1, t0);
+              // 頂端六個三角形錐面
+              indices.push(t0, t1, 12);
+              // 封底
+              indices.push(13, b1, b0);
+            }
+    
+            const rawGeo = new THREE.BufferGeometry();
+            rawGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            rawGeo.setIndex(indices);
+            // 轉為 non-indexed 並重算法線，讓每一片六角晶面擁有像真水晶般銳利清晰的鏡面稜線切面！
+            const crispGeo = rawGeo.toNonIndexed();
+            crispGeo.computeVertexNormals();
+            return crispGeo;
+          }
+    
+          // 橫向生長紋理貼圖（天然石英柱面特有的水平生長條紋 Growth Striations）
+          const striaCvs = document.createElement('canvas');
+          striaCvs.width = 64;
+          striaCvs.height = 256;
+          const sctx = striaCvs.getContext('2d');
+          sctx.fillStyle = '#808080';
+          sctx.fillRect(0, 0, 64, 256);
+          for (let y = 0; y < 256; y += 3) {
+            const v = 115 + Math.floor(hash2D(y, 2.5) * 35);
+            sctx.fillStyle = `rgb(${v},${v},${v})`;
+            sctx.fillRect(0, y, 64, 2);
+          }
+          const striaBump = new THREE.CanvasTexture(striaCvs);
+    
+          const quartzMat = new THREE.MeshStandardMaterial({
+            color: 0xe0f2fe,
+            emissive: 0x1e3a8a,
+            emissiveIntensity: 0.14,
+            bumpMap: striaBump,
+            bumpScale: 0.008,
+            roughness: 0.05,
+            metalness: 0.25,
+            transparent: true,
+            opacity: 0.84,
+            flatShading: true
+          });
+    
+          const edgeMat = new THREE.LineBasicMaterial({
+            color: 0xf0f9ff,
+            transparent: true,
+            opacity: 0.45
+          });
+    
+          // 放射狀生長的 11 根天然主副六角水晶簇
+          const crystalSpecs = [
+            { x: 0.0, z: 0.0, r: 0.62, h: 3.05, tip: 0.95, rx: 0.05, rz: -0.04 },   // 中央主晶王
+            { x: -0.68, z: 0.28, r: 0.46, h: 2.35, tip: 0.72, rx: 0.14, rz: 0.34 },
+            { x: 0.65, z: 0.22, r: 0.44, h: 2.15, tip: 0.68, rx: 0.10, rz: -0.38 },
+            { x: 0.18, z: -0.62, r: 0.48, h: 2.45, tip: 0.75, rx: -0.28, rz: -0.10 },
+            { x: -0.45, z: -0.58, r: 0.36, h: 1.85, tip: 0.58, rx: -0.32, rz: 0.28 },
+            { x: 0.88, z: -0.45, r: 0.34, h: 1.65, tip: 0.52, rx: -0.22, rz: -0.52 },
+            { x: -1.08, z: -0.10, r: 0.32, h: 1.50, tip: 0.48, rx: 0.05, rz: 0.62 },
+            { x: -0.28, z: 0.82, r: 0.35, h: 1.55, tip: 0.50, rx: 0.46, rz: 0.16 },
+            { x: 0.58, z: 0.78, r: 0.30, h: 1.35, tip: 0.45, rx: 0.42, rz: -0.35 },
+            { x: 1.18, z: 0.15, r: 0.26, h: 1.15, tip: 0.38, rx: 0.08, rz: -0.72 },
+            { x: -0.88, z: 0.68, r: 0.25, h: 1.10, tip: 0.36, rx: 0.38, rz: 0.55 }
+          ];
+    
+          const clusterGroup = new THREE.Group();
+          clusterGroup.position.y = -1.32;
+    
+          crystalSpecs.forEach((sp, idx) => {
+            const cGeo = buildHexQuartzCrystalGeometry(sp.r, sp.h, sp.tip);
+            const cMesh = new THREE.Mesh(cGeo, quartzMat);
+            cMesh.position.set(sp.x, 0, sp.z);
+            cMesh.rotation.set(sp.rx, idx * 0.55, sp.rz);
+            cMesh.castShadow = true;
+            cMesh.userData.targetNodeId = 'sio2_crystal_lattice';
+    
+            // 細緻晶稜反光高光線
+            const edges = new THREE.LineSegments(new THREE.EdgesGeometry(cGeo, 12), edgeMat);
+            cMesh.add(edges);
+    
+            // 水晶根部天然乳白雲霧包裹體 (Milky Base Veils)
+            const baseVeil = new THREE.Mesh(
+              new THREE.CylinderGeometry(sp.r * 0.82, sp.r * 0.9, sp.h * 0.36, 6),
+              new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.28, depthWrite: false })
+            );
+            baseVeil.position.y = sp.h * 0.18;
+            cMesh.add(baseVeil);
+    
+            clusterGroup.add(cMesh);
+          });
+          group.add(clusterGroup);
+    
+          // 3. 環繞探照折射彩虹色散星芒光點 (點擊互動按鈕時明亮掃掠)
+          const glintLight = new THREE.PointLight(0xa5f3fc, 1.2, 10);
+          group.add(glintLight);
+    
+          const dispersionSparks = [];
+          const sparkColors = [0x38bdf8, 0xa855f7, 0xfef08a, 0x34d399];
+          for (let i = 0; i < 18; i++) {
+            const sp = new THREE.Sprite(
+              new THREE.SpriteMaterial({
+                map: glowTexture,
+                color: sparkColors[i % sparkColors.length],
+                transparent: true,
+                opacity: 0.55,
+                blending: THREE.AdditiveBlending
+              })
+            );
+            const ang = (i / 18) * Math.PI * 2;
+            const rad = 0.65 + (i % 3) * 0.55;
+            sp.position.set(Math.cos(ang) * rad, -0.6 + (i % 5) * 0.62, Math.sin(ang) * rad);
+            sp.scale.set(0.45, 0.45, 1);
+            group.add(sp);
+            dispersionSparks.push({ sprite: sp, phase: i * 0.9 });
+          }
+    
+          const lblMain = makeLabelSprite('💎 天然六角柱石英水晶簇 (點我放大看奈米矽氧晶格)', 'rgba(8,15,32,0.90)', 'rgba(165,180,252,0.88)', 2.95);
+          lblMain.position.set(0, 3.15, 0);
+          lblMain.userData.targetNodeId = 'sio2_crystal_lattice';
+          group.add(lblMain);
+    
+          const lblMatrix = makeLabelSprite('🪨 花崗岩母岩：粉紅正長石 ＋ 黑色片狀雲母', 'rgba(8,15,32,0.88)', 'rgba(253,186,116,0.8)', 2.65);
+          lblMatrix.position.set(0, -2.55, 1.55);
+          group.add(lblMatrix);
+    
+          return (t, dt, burst) => {
+            const lightAngle = t * (0.75 + burst * 2.8);
+            glintLight.position.set(Math.cos(lightAngle) * 3.6, 1.8 + Math.sin(t * 1.5) * 0.6, Math.sin(lightAngle) * 3.6);
+            glintLight.intensity = 1.15 + burst * 1.8;
+    
+            quartzMat.emissiveIntensity = 0.14 + Math.sin(t * 2.5) * 0.04 + burst * 0.35;
+    
+            dispersionSparks.forEach(item => {
+              const twinkle = 0.35 + 0.45 * Math.max(0, Math.sin(t * (3.5 + burst * 6) + item.phase)) + burst * 0.35;
+              item.sprite.material.opacity = Math.min(1, twinkle);
+              const sc = 0.38 + twinkle * 0.35;
+              item.sprite.scale.set(sc, sc, 1);
+            });
+          };
+        },
+    
+        /* -----------------------------------------------------------------
+         * 寫實 3D 場景 2：石英 SiO₂ 矽氧四面體三維網狀六角螺旋晶格 + 壓電諧振特效
+         * ----------------------------------------------------------------- */
+        sio2_crystal_lattice(node, group, helpers) {
+          const { THREE, makeLabelSprite, glowTexture } = helpers;
+    
+          const latticeGroup = new THREE.Group();
+    
+          // 1. 生成三維六方螺旋排列的矽原子 (Si) 節點座標，並由相鄰 Si 中點自動計算共用架橋氧原子 (O) 與正四面體配位！
+          const siPositions = [];
+          const ringR = 1.52;
+    
+          // 中央六方螺旋主通道 + 外圍延伸晶胞層，讓學生從正面就能看穿「正六角形原子隧道」！
+          for (let layer = -1; layer <= 1; layer++) {
+            const yBase = layer * 1.38;
+            for (let k = 0; k < 6; k++) {
+              const ang = (k * Math.PI) / 3 + layer * 0.22;
+              // 螺旋階梯高度偏移（真實 α-Quartz 手性螺旋軸特徵）
+              const yHelix = yBase + ((k % 2) - 0.5) * 0.38;
+              siPositions.push(new THREE.Vector3(Math.cos(ang) * ringR, yHelix, Math.sin(ang) * ringR));
+            }
+          }
+          // 外圈支撐矽原子讓四面體網架更完整壯觀
+          for (let k = 0; k < 6; k++) {
+            const ang = (k * Math.PI) / 3 + Math.PI / 6;
+            siPositions.push(new THREE.Vector3(Math.cos(ang) * 2.78, ((k % 2) - 0.5) * 0.55, Math.sin(ang) * 2.78));
+          }
+    
+          const siMat = new THREE.MeshStandardMaterial({
+            color: 0x6366f1,
+            emissive: 0x312e81,
+            emissiveIntensity: 0.38,
+            roughness: 0.18,
+            metalness: 0.35
+          });
+    
+          const oxyMat = new THREE.MeshStandardMaterial({
+            color: 0xef4444,
+            emissive: 0x7f1d1d,
+            emissiveIntensity: 0.28,
+            roughness: 0.18,
+            metalness: 0.2
+          });
+    
+          const bondMat = new THREE.MeshStandardMaterial({
+            color: 0xcbd5e1,
+            roughness: 0.25,
+            metalness: 0.55
+          });
+    
+          const tetraFaceMat = new THREE.MeshStandardMaterial({
+            color: 0x818cf8,
+            emissive: 0x3730a3,
+            emissiveIntensity: 0.22,
+            transparent: true,
+            opacity: 0.20,
+            roughness: 0.15,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            flatShading: true
+          });
+    
+          // 放置所有矽原子球 (Si⁴⁺) 並記錄每個 Si 連接到的氧原子以繪製半透明四面體外殼
+          const siNeighborsMap = siPositions.map(() => []);
+    
+          siPositions.forEach(p => {
+            const siSphere = new THREE.Mesh(new THREE.SphereGeometry(0.24, 22, 22), siMat);
+            siSphere.position.copy(p);
+            siSphere.userData.targetNodeId = 'atom';
+            latticeGroup.add(siSphere);
+          });
+    
+          // 找出距離適中的相鄰 Si-Si 對，於中點偏折處放置共用架橋氧原子 (Si-O-Si 夾角約 144°)！
+          const oxyPositions = [];
+          function addBondCylinder(pA, pB, radius = 0.055) {
+            const diff = new THREE.Vector3().subVectors(pB, pA);
+            const len = diff.length();
+            const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10), bondMat);
+            cyl.position.copy(pA).addScaledVector(diff, 0.5);
+            cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diff.normalize());
+            latticeGroup.add(cyl);
+          }
+    
+          for (let i = 0; i < siPositions.length; i++) {
+            for (let j = i + 1; j < siPositions.length; j++) {
+              const dist = siPositions[i].distanceTo(siPositions[j]);
+              if (dist > 1.15 && dist < 2.05) {
+                const mid = new THREE.Vector3().addVectors(siPositions[i], siPositions[j]).multiplyScalar(0.5);
+                // 往外微幅彎折模擬真實 Si-O-Si 144 度鍵角
+                const radialOut = new THREE.Vector3(mid.x, 0, mid.z).normalize().multiplyScalar(0.18);
+                const oxyPos = mid.add(radialOut);
+                oxyPositions.push(oxyPos);
+    
+                const oxySphere = new THREE.Mesh(new THREE.SphereGeometry(0.165, 18, 18), oxyMat);
+                oxySphere.position.copy(oxyPos);
+                oxySphere.userData.targetNodeId = 'atom';
+                latticeGroup.add(oxySphere);
+    
+                addBondCylinder(siPositions[i], oxyPos);
+                addBondCylinder(oxyPos, siPositions[j]);
+    
+                siNeighborsMap[i].push(oxyPos);
+                siNeighborsMap[j].push(oxyPos);
+              }
+            }
+          }
+    
+          // 為配位滿 4 顆氧原子的矽原子包上半透明「正四面體晶體幾何殼 (SiO₄ Tetrahedron)」，讓金字塔結構一目了然！
+          siNeighborsMap.forEach((oxyList, idx) => {
+            if (oxyList.length >= 4) {
+              const o = oxyList.slice(0, 4);
+              const tVerts = new Float32Array([
+                o[0].x, o[0].y, o[0].z,  o[1].x, o[1].y, o[1].z,  o[2].x, o[2].y, o[2].z,
+                o[0].x, o[0].y, o[0].z,  o[2].x, o[2].y, o[2].z,  o[3].x, o[3].y, o[3].z,
+                o[0].x, o[0].y, o[0].z,  o[3].x, o[3].y, o[3].z,  o[1].x, o[1].y, o[1].z,
+                o[1].x, o[1].y, o[1].z,  o[3].x, o[3].y, o[3].z,  o[2].x, o[2].y, o[2].z
+              ]);
+              const tGeo = new THREE.BufferGeometry();
+              tGeo.setAttribute('position', new THREE.BufferAttribute(tVerts, 3));
+              tGeo.computeVertexNormals();
+              const tMesh = new THREE.Mesh(tGeo, tetraFaceMat);
+              latticeGroup.add(tMesh);
+            } else {
+              // 邊界矽原子補齊末端懸鍵氧原子使其滿足四配位化學正確性
+              const center = siPositions[idx];
+              const outDir = center.clone().normalize();
+              const capOxy = center.clone().addScaledVector(outDir, 0.82);
+              const oxySphere = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), oxyMat);
+              oxySphere.position.copy(capOxy);
+              latticeGroup.add(oxySphere);
+              addBondCylinder(center, capOxy, 0.048);
+            }
+          });
+    
+          // 中央六角晶格對稱虛線光環提示（讓小學生一眼看出「哇！中間真的圍出一個正六角形！」）
+          const hexGuideRing = new THREE.Mesh(
+            new THREE.RingGeometry(1.38, 1.46, 6),
+            new THREE.MeshBasicMaterial({
+              color: 0x38bdf8,
+              side: THREE.DoubleSide,
+              transparent: true,
+              opacity: 0.35
+            })
+          );
+          latticeGroup.add(hexGuideRing);
+          group.add(latticeGroup);
+    
+          // 2. 壓電效應 (Piezoelectricity) 電荷脈衝光點
+          const piezoSparks = [];
+          for (let s = 0; s < 14; s++) {
+            const sp = new THREE.Sprite(
+              new THREE.SpriteMaterial({
+                map: glowTexture,
+                color: 0x7dd3fc,
+                transparent: true,
+                opacity: 0,
+                blending: THREE.AdditiveBlending
+              })
+            );
+            sp.scale.set(0.65, 0.65, 1);
+            group.add(sp);
+            piezoSparks.push({ sprite: sp, idx: s % siPositions.length, phase: s * 0.6 });
+          }
+    
+          const lblTop = makeLabelSprite('🔷 紫色矽原子(Si) ＋ 紅色氧原子(O) 組成四面體金字塔', 'rgba(8,15,32,0.90)', 'rgba(129,140,248,0.88)', 2.95);
+          lblTop.position.set(0, 3.18, 0);
+          lblTop.userData.targetNodeId = 'atom';
+          group.add(lblTop);
+    
+          const lblHex = makeLabelSprite('⬡ 中央圍出六角螺旋通道 ➔ 長大變成六角水晶！(點我看原子)', 'rgba(8,15,32,0.90)', 'rgba(56,189,248,0.85)', 3.0);
+          lblHex.position.set(0, -2.95, 0);
+          lblHex.userData.targetNodeId = 'atom';
+          group.add(lblHex);
+    
+          return (t, dt, burst) => {
+            latticeGroup.rotation.y = Math.sin(t * 0.38) * 0.42;
+            latticeGroup.rotation.x = Math.cos(t * 0.28) * 0.16;
+    
+            // 壓電諧振彈性壓縮動畫（點擊互動按鈕時表現晶格受壓高頻震盪並迸發壓電火花！）
+            const strain = burst * Math.sin(t * 28.0) * 0.085;
+            latticeGroup.scale.set(1 + strain, 1 - strain * 1.1, 1 + strain);
+            hexGuideRing.material.opacity = 0.30 + Math.sin(t * 3) * 0.12 + burst * 0.45;
+    
+            piezoSparks.forEach(item => {
+              const basePos = siPositions[item.idx];
+              item.sprite.position.copy(basePos).applyEuler(latticeGroup.rotation);
+              const flash = burst > 0.02
+                ? (0.45 + 0.55 * Math.abs(Math.sin(t * 22 + item.phase))) * Math.min(1, burst * 1.4)
+                : 0;
+              item.sprite.material.opacity = flash;
+            });
+          };
+        }
+      },
+    
+      /* =================================================================
+       * 解說卡互動面板：莫氏硬度計與「天然石英 ⇄ 高科技矽晶片」跨界傳送門
+       * ================================================================= */
+      cardWidget(slotEl, node, app) {
+        if (node.id === 'quartz_geode_cluster') {
+          slotEl.innerHTML = `
+            <div class="mineral-telemetry-card rounded-2xl p-3 space-y-2 text-xs">
+              <div class="font-black text-indigo-200 flex items-center justify-between">
+                <span>⛏️ 礦物身分證：石英 (Quartz / 水晶)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-100 border border-indigo-400/35">莫氏硬度 7</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center">
+                <div class="bg-slate-950/70 rounded-xl p-1.5 border border-slate-700/50">
+                  <div class="text-[10px] text-slate-400">化學成分</div>
+                  <div class="font-mono font-black text-sky-300">SiO₂</div>
+                </div>
+                <div class="bg-slate-950/70 rounded-xl p-1.5 border border-slate-700/50">
+                  <div class="text-[10px] text-slate-400">結晶形狀</div>
+                  <div class="font-black text-indigo-300">六角柱錐體</div>
+                </div>
+                <div class="bg-slate-950/70 rounded-xl p-1.5 border border-slate-700/50">
+                  <div class="text-[10px] text-slate-400">鐵釘刮它？</div>
+                  <div class="font-black text-emerald-300">毫髮無傷！</div>
+                </div>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="btn-qz-open-mohs" type="button" class="btn-kid flex-1 py-2 px-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/45 text-indigo-100 font-bold">
+                  ⛏️ 玩硬度刮刮看實驗
+                </button>
+                <button id="btn-qz-to-chip" type="button" class="btn-kid flex-1 py-2 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold" title="看看石英砂提煉後變成的電腦矽晶片！">
+                  🔲 看它變身矽晶片
+                </button>
+              </div>
+            </div>
+          `;
+          slotEl.querySelector('#btn-qz-open-mohs')?.addEventListener('click', () => {
+            app.openModal('modal-games');
+            document.querySelector('[data-game-tab="mohs_hardness_lab"]')?.click();
+          });
+          slotEl.querySelector('#btn-qz-to-chip')?.addEventListener('click', () => {
+            app.actions.flyToNodeById('microchip');
+            app.actions.showToast('🔲 跨界科學連結：天然石英 (SiO₂) 提煉出純矽，就變成手機裡的微處理器晶片！', '✨');
+          });
+        } else if (node.id === 'sio2_crystal_lattice') {
+          slotEl.innerHTML = `
+            <div class="mineral-telemetry-card rounded-2xl p-3 space-y-2 text-xs">
+              <div class="font-black text-sky-200 flex items-center justify-between">
+                <span>⌚ 日常生活中的「壓電晶體」魔法</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-100">32,768 Hz</span>
+              </div>
+              <p class="text-slate-200 text-[11px] leading-relaxed">
+                點上方「⚡ 啟動壓電效應」按鈕，觀察矽氧四面體受壓時如何產生電火花！手錶裡的<strong>石英震盪器</strong>就是靠它每秒穩定跳動 32,768 下來精準計時喔！
+              </p>
+              <button id="btn-sio2-to-atom" type="button" class="btn-kid w-full py-2 px-3 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/45 text-sky-100 font-bold flex items-center justify-center gap-1.5">
+                <span>⚛️</span>
+                <span>繼續放大十倍：進入單顆「矽／氧原子與電子雲」！</span>
+              </button>
+            </div>
+          `;
+          slotEl.querySelector('#btn-sio2-to-atom')?.addEventListener('click', () => {
+            app.actions.flyToNodeById('atom');
+          });
+        }
+      },
+    
+      /* =================================================================
+       * 新增互動科學小遊戲：⛏️ 莫氏硬度刮刮看鑑定所 (國小自然礦物硬度探究實驗)
+       * ================================================================= */
+      miniGames: [
+        {
+          id: 'mohs_hardness_lab',
+          label: '⛏️ 礦物硬度刮刮看',
+          render(stageEl, app) {
+            const mysteries = [
+              {
+                title: '神秘礦物標本 #1（太魯閣峽谷白色岩石主成分）',
+                hardness: 3,
+                colorHex: '#e2e8f0',
+                answerId: 'calcite',
+                options: [
+                  { id: 'talc', name: '滑石（硬度 1・爽身粉原料）' },
+                  { id: 'calcite', name: '方解石（硬度 3・大理岩與石灰岩主成分）' },
+                  { id: 'quartz', name: '石英水晶（硬度 7・玻璃與砂岩主成分）' }
+                ],
+                explain: '太厲害了！手指甲（2.5）刮不動它，但十元銅幣（3.5）卻能刮出白痕，代表它的硬度介於 2.5 到 3.5 之間——正是組成花蓮太魯閣大理岩的「方解石（硬度 3）」！'
+              },
+              {
+                title: '神秘礦物標本 #2（花崗岩與海灘亮晶晶透明六角柱）',
+                hardness: 7,
+                colorHex: '#bae6fd',
+                answerId: 'quartz',
+                options: [
+                  { id: 'gypsum', name: '石膏（硬度 2・粉筆與豆腐凝固劑）' },
+                  { id: 'calcite', name: '方解石（硬度 3）' },
+                  { id: 'quartz', name: '石英水晶（硬度 7・連鋼刀都刮不傷！）' }
+                ],
+                explain: '完全正確！連硬度 5.5 的不鏽鋼小刀跟 6.5 的強化玻璃都刮不傷它，只有硬度 10 的鑽石才刮得動，這就是擁有堅固矽氧四面體晶格的「石英（硬度 7）」！'
+              },
+              {
+                title: '神秘礦物標本 #3（摸起來滑滑軟軟的乳白色礦物）',
+                hardness: 1,
+                colorHex: '#d1fae5',
+                answerId: 'talc',
+                options: [
+                  { id: 'talc', name: '滑石（硬度 1・地球上最軟的礦物代表）' },
+                  { id: 'fluorite', name: '螢石（硬度 4）' },
+                  { id: 'diamond', name: '金剛石／鑽石（硬度 10）' }
+                ],
+                explain: '鑑定滿分！連我們軟軟的手指甲（硬度 2.5）輕輕一劃都能在它表面留下明顯刮痕，這就是莫氏硬度表第 1 級、原子呈鬆散層狀排列的「滑石」！'
+              }
+            ];
+    
+            const tools = [
+              { name: '💅 手指甲', h: 2.5, desc: '硬度約 2.5' },
+              { name: '🪙 銅板硬幣', h: 3.5, desc: '硬度約 3.5' },
+              { name: '🔪 不鏽鋼小刀', h: 5.5, desc: '硬度約 5.5' },
+              { name: '💍 鑽石探針', h: 10.0, desc: '硬度 10 (最硬)' }
+            ];
+    
+            let roundIdx = 0;
+            let testedLogs = [];
+            let roundSolved = false;
+    
+            function renderLabRound() {
+              if (roundIdx >= mysteries.length) {
+                stageEl.innerHTML = `
+                  <div class="mohs-scratch-stage rounded-3xl p-6 text-center space-y-4">
+                    <div class="text-5xl">⛏️💎🏆</div>
+                    <h4 class="text-xl font-black text-indigo-300">恭喜榮獲「小小地質礦物鑑定師」徽章！</h4>
+                    <p class="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto leading-relaxed">
+                      你已經學會國小自然課最重要的礦物鑑定法：<strong>兩個物品互相刻劃，硬的會刮傷軟的！</strong>而且知道礦物硬度其實是由奈米尺度的「原子晶格排列」決定的！
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                      <button id="btn-mohs-fly-quartz" type="button" class="btn-kid px-4 py-2.5 rounded-xl bg-indigo-500 text-white font-black text-xs sm:text-sm">
+                        💎 去 3D 觀察六角石英水晶簇
+                      </button>
+                      <button id="btn-mohs-fly-lattice" type="button" class="btn-kid px-4 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs sm:text-sm">
+                        🔷 直接看奈米矽氧四面體晶格
+                      </button>
+                    </div>
+                  </div>
+                `;
+                stageEl.querySelector('#btn-mohs-fly-quartz')?.addEventListener('click', () => {
+                  app.closeModal('modal-games');
+                  app.actions.flyToNodeById('quartz_geode_cluster');
+                });
+                stageEl.querySelector('#btn-mohs-fly-lattice')?.addEventListener('click', () => {
+                  app.closeModal('modal-games');
+                  app.actions.flyToNodeById('sio2_crystal_lattice');
+                });
+                return;
+              }
+    
+              const cur = mysteries[roundIdx];
+              testedLogs = [];
+              roundSolved = false;
+    
+              stageEl.innerHTML = `
+                <div class="space-y-3.5 text-xs sm:text-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-black text-xs">
+                      ⛏️ 莫氏硬度實驗室：第 ${roundIdx + 1} / ${mysteries.length} 關
+                    </span>
+                    <span class="text-xs text-amber-300 font-bold">💡 先點下方 4 種工具刮刮看，再推理它是哪種礦物！</span>
+                  </div>
+    
+                  <div class="mohs-scratch-stage rounded-3xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                    <div class="flex flex-col items-center space-y-2">
+                      <canvas id="mohs-rock-canvas" width="240" height="170" class="rounded-2xl border border-slate-700/80 bg-slate-950"></canvas>
+                      <div class="font-black text-slate-100 text-xs sm:text-sm text-center">${cur.title}</div>
+                    </div>
+    
+                    <div class="space-y-2">
+                      <div class="text-xs font-black text-sky-300">🛠️ 點選工具用力刮向神秘礦物：</div>
+                      <div class="grid grid-cols-2 gap-1.5">
+                        ${tools.map((tl, idx) => `
+                          <button type="button" data-tool-idx="${idx}" class="mohs-tool-btn btn-kid p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left">
+                            <div class="font-black text-white text-xs">${tl.name}</div>
+                            <div class="text-[10px] text-amber-300">${tl.desc}</div>
+                          </button>
+                        `).join('')}
+                      </div>
+                      <div id="mohs-test-log" class="rounded-xl p-2.5 bg-slate-950/85 border border-slate-800 text-[11px] text-slate-300 min-h-[54px] leading-relaxed">
+                        尚未進行刻劃測試，請點選上方任一工具試試看！
+                      </div>
+                    </div>
+                  </div>
+    
+                  <div class="space-y-1.5">
+                    <div class="font-black text-indigo-200 text-xs">🧐 根據刮痕結果，請問這塊神秘礦物是誰？</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      ${cur.options.map(opt => `
+                        <button type="button" data-ans-id="${opt.id}" class="mohs-ans-btn btn-kid p-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 font-bold text-slate-100 text-left text-xs">
+                          ${opt.name}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+    
+                  <div id="mohs-feedback" class="hidden rounded-2xl p-3.5"></div>
+                </div>
+              `;
+    
+              const cvs = stageEl.querySelector('#mohs-rock-canvas');
+              const ctx = cvs.getContext('2d');
+              let scratchLines = [];
+    
+              function drawSpecimen() {
+                ctx.clearRect(0, 0, 240, 170);
+                // 繪製立體多邊形礦物晶面
+                ctx.save();
+                ctx.translate(120, 86);
+                ctx.fillStyle = cur.colorHex;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-68, -22);
+                ctx.lineTo(-28, -54);
+                ctx.lineTo(42, -48);
+                ctx.lineTo(72, -8);
+                ctx.lineTo(48, 46);
+                ctx.lineTo(-36, 48);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+    
+                // 礦物晶面稜線光澤
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-28, -54); ctx.lineTo(8, 2); ctx.lineTo(72, -8);
+                ctx.moveTo(8, 2); ctx.lineTo(-36, 48);
+                ctx.stroke();
+    
+                // 繪製成功刮出的刻痕！
+                scratchLines.forEach(ln => {
+                  ctx.strokeStyle = '#0f172a';
+                  ctx.lineWidth = 3;
+                  ctx.beginPath();
+                  ctx.moveTo(ln.x1, ln.y1);
+                  ctx.lineTo(ln.x2, ln.y2);
+                  ctx.stroke();
+    
+                  ctx.strokeStyle = '#ffffff';
+                  ctx.lineWidth = 1.2;
+                  ctx.beginPath();
+                  ctx.moveTo(ln.x1 + 1, ln.y1 + 2);
+                  ctx.lineTo(ln.x2 + 1, ln.y2 + 2);
+                  ctx.stroke();
+                });
+                ctx.restore();
+              }
+    
+              drawSpecimen();
+    
+              stageEl.querySelectorAll('.mohs-tool-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  const tl = tools[parseInt(btn.dataset.toolIdx, 10)];
+                  const logBox = stageEl.querySelector('#mohs-test-log');
+                  if (tl.h > cur.hardness) {
+                    app.sound.playAction();
+                    const yOff = (scratchLines.length % 4 - 1.5) * 16;
+                    scratchLines.push({ x1: -38, y1: yOff - 12, x2: 42, y2: yOff + 14 });
+                    drawSpecimen();
+                    testedLogs.unshift(`✅ 用 <strong>${tl.name} (${tl.h})</strong> 刮出了明顯刮痕！➔ 礦物硬度 <strong>小於 ${tl.h}</strong>`);
+                  } else {
+                    app.sound.playZoom(false);
+                    testedLogs.unshift(`🛡️ 用 <strong>${tl.name} (${tl.h})</strong> 完全刮不動！➔ 礦物硬度 <strong>大於 ${tl.h}</strong>`);
+                  }
+                  logBox.innerHTML = testedLogs.slice(0, 2).join('<br/>');
+                });
+              });
+    
+              stageEl.querySelectorAll('.mohs-ans-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  if (roundSolved) return;
+                  const ans = btn.dataset.ansId;
+                  const fb = stageEl.querySelector('#mohs-feedback');
+                  fb.classList.remove('hidden');
+    
+                  if (ans === cur.answerId) {
+                    roundSolved = true;
+                    app.sound.playSuccess();
+                    btn.classList.replace('border-slate-700', 'border-emerald-400');
+                    btn.classList.add('bg-emerald-950/60');
+                    fb.className = 'rounded-2xl p-3.5 bg-emerald-950/65 border border-emerald-400/45 text-emerald-100 space-y-2';
+                    fb.innerHTML = `
+                      <div class="font-black text-emerald-300">🎉 鑑定正確！</div>
+                      <p class="text-xs leading-relaxed">${cur.explain}</p>
+                      <button id="btn-mohs-next" type="button" class="btn-kid px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs">
+                        ${roundIdx === mysteries.length - 1 ? '🌟 完成鑑定並領取 +2⭐ 獎勵！' : '鑑定下一塊神秘礦物 ➔'}
+                      </button>
+                    `;
+                    fb.querySelector('#btn-mohs-next').addEventListener('click', () => {
+                      roundIdx++;
+                      if (roundIdx === mysteries.length) {
+                        app.actions.addStars(2, '通過莫氏硬度三關礦物刻劃鑑定實驗！');
+                      }
+                      renderLabRound();
+                    });
+                  } else {
+                    app.sound.playWrong();
+                    btn.classList.replace('border-slate-700', 'border-rose-500/70');
+                    fb.className = 'rounded-2xl p-3 bg-rose-950/60 border border-rose-400/40 text-rose-200 text-xs font-bold';
+                    fb.textContent = '🤔 硬度範圍好像不太吻合喔！試著多點幾把不同硬度的工具刮刮看，找出它的硬度落點！';
+                  }
+                });
+              });
+            }
+    
+            renderLabRound();
+          }
+        }
+      ],
+    
+      /* =================================================================
+       * 初始化：串聯台灣地質圖鑑（花蓮太魯閣／金門花崗岩）與矽晶片雙向連結
+       * ================================================================= */
+      onInit(app) {
+        const twNode = app.graph.nodes.get('taiwan');
+        if (twNode && !twNode.description.includes('石英礦物')) {
+          twNode.description += '\n（💡 地質科學新路線：現在可從分岔選單切入「💎 岩石與石英礦物路線」，探索花崗岩裡的六角水晶與奈米矽氧晶格！）';
+        }
+    
+        const chipNode = app.graph.nodes.get('microchip');
+        if (chipNode && !chipNode.description.includes('矽氧四面體')) {
+          chipNode.description += '\n（💡 材料科學分支：除了放大看「🎛️ 3奈米電晶體」，也能切換觀察矽晶圓提煉前的結晶構造「🔷 石英 SiO₂ 矽氧四面體晶格」！）';
+        }
+      }
+    });
+
     /* ============================================================================
      * [DAILY_PLUGIN_SLOT_END] 每日 09:00 擴充模組專用貼上區結束
      * ============================================================================ */
